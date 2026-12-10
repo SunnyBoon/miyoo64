@@ -21,3 +21,22 @@ Own guide files carry the MIT notice in `guide/LICENSE`; game material and
 third-party components are not licensed by that notice. The adapted converter's provenance and licence notice are in
 `tools/guide-converter/UPSTREAM.md` and `LICENSE.miyoo64`. Guide content and
 converter rights remain subject to provenance review before publication.
+
+## Provenance and review scope
+
+The project owner reports that the original Paper Mario guide text was written
+with ChatGPT, translations were created with ChatGPT and Codex, and the project's
+own converters were developed with Codex. The owner's MIT notice covers the
+project's own contributions; it does not license game content or third-party
+material. These accounts describe the creation process, not an independent legal
+conclusion. Existing third-party notices remain applicable.
+
+The imported guide, hints, EN/FR/ES overlays and grouping files were compared
+byte-for-byte with the UniversalGuide project snapshot used for this integration;
+that confirms the import, not the historical authorship of each phrase. The
+record mentions an HTML reference and decompilation-based factual checks but
+identifies no specific HTML document or URL in the available provenance records.
+No external wording comparison is claimed without an identifiable reference.
+Technical coordinates, item names and game flags document factual information;
+they do not establish authorship or grant permission to reuse prose. Further
+identifiable source records, if found, should be reviewed before publication.
