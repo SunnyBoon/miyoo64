@@ -6,10 +6,10 @@ extern int savestate_boot_load_pending(void);
 static int read_game(void *ctx,int kind,int value) {
  (void)ctx; int mode=get_game_mode(); if (savestate_boot_load_pending() || (mode!=GAME_MODE_WORLD && mode!=GAME_MODE_BATTLE)) return -1;
  if (kind==PM_GUIDE_FLAG) return get_global_flag(value)!=0;
- if (kind==PM_GUIDE_QUIZ) { int n=get_global_byte(0x160); return n>=0 && n<=64 ? n>=value : -1; }
- if (kind==PM_GUIDE_CHEATO) { int n=get_global_byte(0x038); return n>=0 && n<=10 ? n>=value : -1; }
+ if (kind==PM_GUIDE_QUIZ) { int n=get_global_byte(EVT_INDEX_OF_GAME_BYTE(GB_CompletedQuizzes)); return n>=0 && n<=64 ? n>=value : -1; }
+ if (kind==PM_GUIDE_CHEATO) { int n=get_global_byte(EVT_INDEX_OF_GAME_BYTE(GB_TIK15_RipCheato_PurchaseCount)); return n>=0 && n<=10 ? n>=value : -1; }
  if (kind==PM_GUIDE_KOOT) {
-  int n=get_global_byte(0x15b), stage=get_global_byte(0x15a);
+  int n=get_global_byte(EVT_INDEX_OF_GAME_BYTE(GB_KootFavor_Completed)), stage=get_global_byte(EVT_INDEX_OF_GAME_BYTE(GB_KootFavor_State));
   if (n<0 || n>20 || stage<0 || stage>2) return -1;
   if (n<value) return 0;
   if (n>value || stage!=2) return 1;
