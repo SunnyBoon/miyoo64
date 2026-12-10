@@ -26,4 +26,9 @@ regular in-game save without overwriting existing data. Migration from older
 alpha versions has not been separately hardware verified. Savestates are tied to
 their build stamp; compatibility between builds is not promised.
 
-Paper Mario PAL 1.0 does not include the Universal Guide.
+The PAL package includes the offline Universal Guide and the locally built
+optional image converter. The guide follows the selected menu language in
+English, German and French. Optional images are generated on the device from
+the player's verified PAL ROM; no ROM or generated images are distributed.
+Guide content, progress, settings and tools are app-local. See
+`guide/README.md` for provenance and remaining review questions.
