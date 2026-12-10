@@ -50,4 +50,14 @@ Made by SunnyBoon, on the miyoo64 project and the Paper Mario decompilation.
 Source: https://github.com/mr-finster/miyoo64
 Unofficial community software; Nintendo and Paper Mario belong to their owners.
 
-Paper Mario PAL 1.0 does not include the Universal Guide.
+OFFLINE GUIDE
+-------------
+The PAL game menu includes the offline Universal Guide in English, German and
+French, following the menu language. Guide content and the image converter are
+included. In the guide filter menu, Add ROM images creates optional images
+locally from the verified PAL ROM already on the card. The game and guide work
+without these images or a network connection. Guide progress and settings are
+kept in App/PaperMarioPAL/guide/ separately from the installed content.
+No ROMs or generated images are distributed in this package. Guide text and
+converter provenance are described in the source repository; final independent
+provenance review remains outstanding.

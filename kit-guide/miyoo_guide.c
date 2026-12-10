@@ -355,6 +355,7 @@ static void ui_row(SDL_Surface *s,int x,int y,int width,int height,int selected)
 static void ui_game_name(const char *id,char out[128]) {
     size_t i;int upper=1;
     if (id && !strcmp(id,"ocarina-of-time-pal")) { snprintf(out,128,"Ocarina of Time"); return; }
+    if (id && !strcmp(id,"paper-mario-pal")) { snprintf(out,128,"Paper Mario PAL"); return; }
     for(i=0;id && *id && i<127;id++){unsigned char c=(unsigned char)*id;
         if(c=='-'||c=='_'){out[i++]=' ';upper=1;continue;}
         out[i++]=(char)(upper && c>='a' && c<='z'?c-'a'+'A':c);upper=0;
@@ -547,7 +548,8 @@ static int guide_filter_options(const Guide *g,int *options,unsigned *available)
         while(*p){const char *end=strchr(p,',');size_t len=end?(size_t)(end-p):strlen(p);if(len==4&&!strncmp(p,"core",4))core=1;if(!end)break;p=end+1;}
     }
     options[n++]=0;options[n++]=1;if(core)options[n++]=2;
-    for(unsigned i=0;i<g->group_count;i++)options[n++]=3+(int)i;
+    for(unsigned i=0;i<g->group_count;i++)
+        if(strcmp(g->groups[i].id,"manual_check") || (groups&(1u<<i)))options[n++]=3+(int)i;
     if(g->group_count)options[n++]=3+GUIDE_GROUP_MAX;
     if(auto_query && auto_capability && strcmp(g->game,"paper-mario-pal"))options[n++]=4+GUIDE_GROUP_MAX;
     if(port_image_action)options[n++]=5+GUIDE_GROUP_MAX;
