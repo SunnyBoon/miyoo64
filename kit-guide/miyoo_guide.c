@@ -59,6 +59,8 @@ static const char *image_port_status(int code) {
 
 static const char *symbol_game,*symbol_guide,*symbol_map,*symbol_directory;
 static int image_is_symbol;
+static int symbol_size;
+void miyoo_guide_set_symbol_size(int size) { symbol_size=size>0 && size<=130 ? size : 0; }
 void miyoo_guide_set_shared_images(const char *game,const char *guide,const char *map,const char *directory) {
  symbol_game=game;symbol_guide=guide;symbol_map=map;symbol_directory=directory;
 }
@@ -244,7 +246,7 @@ static int ui_footer_line(SDL_Surface *s,GuideFont *f,int x,int y,int max,const 
         if(n && word[n-1]==':'){word[--n]=0;colon=1;}
         else if(*p==' '){const char *q=p;while(*q==' ')q++;if(*q==':'){colon=1;p=q+1;}}
         if(colon)key=ui_key_kind(word);
-        if(key){if(used)used+=10;used+=ui_icon(s,f,x+used,y,key,word);}
+        if(key){if(used)used+=16;used+=ui_icon(s,f,x+used,y,key,word);}
         else {
             if(colon && n<sizeof word-1){word[n++]=':';word[n]=0;}
             int width=0;guide_font_size(f,word,&width,NULL);if(s)text(s,f,x+used,y,max,word);used+=width+2;
@@ -745,6 +747,7 @@ int miyoo_guide_screen(SDL_Surface *surface, void (*show)(void), void (*key)(int
                     SDL_Surface *raw=guide_image(tsv,g,&g->entries[g->selected]);
                     if (raw && raw->w>0 && raw->h>0) {
                         int w=raw->w,h=raw->h;
+                        if(image_is_symbol && symbol_size && w==h && w<symbol_size) w=h=symbol_size;
                         if (w>200) { h=h*200/w; w=200; }
                         if (h>130) { w=w*130/h; h=130; }
                         if (w>0 && h>0) { image=SDL_CreateRGBSurface(SDL_SWSURFACE,w,h,raw->format->BitsPerPixel,raw->format->Rmask,raw->format->Gmask,raw->format->Bmask,raw->format->Amask); if (image && SDL_SoftStretch(raw,NULL,image,NULL)<0) { SDL_FreeSurface(image); image=NULL; } }
@@ -830,7 +833,7 @@ bad: fclose(f);return 0;
 static int package_cmp(const void *a,const void *b) { return strcmp(((const struct guide_package *)a)->id,((const struct guide_package *)b)->id); }
 static int scan_packages(const char *root,const char *legacy,const char *game_id,struct guide_package *p) {
     int n=0; Guide *g;
-    if(legacy && !strcmp(game_id,"paper-mario-pal") && plain_path(legacy,0) && (g=guide_load_new(legacy))) {int match=!strcmp(g->game,game_id);free(g);if(match){ memset(&p[n],0,sizeof p[n]);strcpy(p[n].id,"paper-mario-standard");{ const char *names[]={"Paper Mario Standard","Paper Mario Standard","Paper Mario standard","Paper Mario estándar"};strcpy(p[n].name,names[guide_language]); } if(strlen(legacy)>=sizeof p[n].tsv)return 0;strcpy(p[n].tsv,legacy);p[n++].automatic=1;}}
+    if(legacy && !strcmp(game_id,"paper-mario-pal") && plain_path(legacy,0) && (g=guide_load_new(legacy))) {int match=!strcmp(g->game,game_id);free(g);if(match){ memset(&p[n],0,sizeof p[n]);strcpy(p[n].id,"paper-mario-standard");{ const char *names[]={"Standard","Standard","Standard","Estándar"};strcpy(p[n].name,names[guide_language]); } if(strlen(legacy)>=sizeof p[n].tsv)return 0;strcpy(p[n].tsv,legacy);p[n++].automatic=1;}}
     if(!plain_path(root,1))return n;
     DIR *d=opendir(root); if(!d)return n; struct dirent *ent;
     while(n<GUIDE_PACKAGE_MAX && (ent=readdir(d))) {if(!strcmp(ent->d_name,"standard") && !strcmp(game_id,"paper-mario-pal"))continue;struct guide_package candidate;if(package_read(root,ent->d_name,game_id,&candidate))p[n++]=candidate;}
