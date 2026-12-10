@@ -1131,7 +1131,7 @@ def generate(plat, region='us'):
         kit_files = ('savestate.c',)
         if plat == 'miyoo':  # the Miyoo kit (the shared Miyoo kit): the panel, its menu, the second core, the clock
             kit_files += ('miyoo_panel.c', 'miyoo_menu.c', 'miyoo_remap.c', 'miyoo_worker.c', 'miyoo_clock.c', 'miyoo_sleepsave.c')
-            if region == 'pal': kit_files += ('miyoo_i18n.c',)
+            if region == 'pal': kit_files += ('miyoo_i18n.c', 'pm_guide_images.c')
         for fn in kit_files:
             out = f'{obj_root}/hhkit/{fn[:-2]}.o'
             lines.append(f'build {out}: cc_host {C_ROOT}/kit/platform/{fn}')
@@ -1144,6 +1144,11 @@ def generate(plat, region='us'):
         port_objs.append(f'{game_root}/port/port_effects.o')
         if plat not in MAC_CC and not shared_game:
             lines.append(f'build {obj_root}/port/port_effects.o: cc_game_port {paths.container}/port_effects.c')
+        if plat == 'miyoo' and region == 'pal':
+            lines += ['rule guide_converter',
+                      f'  command = mkdir -p $$(dirname $out) && {cc} -std=c99 -O2 -Wall -Wextra -Werror -ffp-contract=off $in -lm -o $out',
+                      '  description = build $out',
+                      f'build {obj_root}/guide/tools/paper-mario-pal-image-converter: guide_converter {C_ROOT}/tools/guide-converter/converter.c', '']
         # the link's build stamp (tools/port/miyoo.sh writes a random one per build; recipes.bin and the cache carry it)
         stamp_c = os.path.join(paths.local, plat, 'build_stamp.c')
         if not os.path.exists(stamp_c):
@@ -1168,7 +1173,7 @@ def generate(plat, region='us'):
         ldflags += f' -Wl,-T,{paths.container}/dontsave.ld'
         lines += ['rule link', f'  command = {cc} {ldflags} -Wl,-T,{asset_ld} -o $out @$out.rsp {paths.container}/rom_syms.ld {libs}',
                   '  rspfile = $out.rsp', '  rspfile_content = $in', '  description = link $out', '',
-                  f'build {obj_root}/pm64: link ' + ' '.join(game_objs + port_objs), '']
+                  f'build {obj_root}/pm64: link ' + ' '.join(game_objs + port_objs) + (f' || {obj_root}/guide/tools/paper-mario-pal-image-converter' if plat == 'miyoo' and region == 'pal' else ''), '']
         if plat != 'pc':
             lines += ['rule link_assets',
                       f'  command = {cc} {ldflags} -Wl,-q -Wl,-T,{paths.container}/assets_progbits.ld -o $out @$out.rsp '

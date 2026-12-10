@@ -36,6 +36,7 @@ extern void miyoo_glyph_extended(unsigned cp, unsigned char rows[11]);
 #include <sys/stat.h>
 extern int pm_guide_supported(const char *id);
 extern int pm_guide_live_query(void *ctx, const char *id);
+extern int pm_guide_image_action(void *ctx);
 #endif
 
 #ifndef HH_GAME_TITLE
@@ -508,8 +509,11 @@ void handheld_menu_run(struct SDL_Surface *screen_) {
                     miyoo_guide_set_language(miyoo_i18n_language());
                     miyoo_guide_set_capability(pm_guide_supported);
                     miyoo_guide_set_auto(pm_guide_live_query,NULL);
+                    miyoo_guide_set_shared_images("paper-mario-pal","sample","guide/images/map.tsv","guide/images");
+                    miyoo_guide_set_image_action(pm_guide_image_action,NULL);
                     int rc=miyoo_guide_packages(sDraw,remap_show,remap_key,remap_close,&cfg,"guide/content/guide.tsv");
                     miyoo_guide_set_auto(NULL,NULL); miyoo_guide_set_capability(NULL);
+                    miyoo_guide_set_image_action(NULL,NULL); miyoo_guide_set_shared_images(NULL,NULL,NULL,NULL);
                     if (rc<0) { port_request_exit(); exiting=1; running=0; }
                     confirm=0; dirty=1;
                 }

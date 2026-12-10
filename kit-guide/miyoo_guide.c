@@ -95,7 +95,7 @@ static SDL_Surface *guide_image_reference(const char *dir,const char *name) {
     return load_bounded_bmp(path);
 }
 static SDL_Surface *guide_shared_symbol(const Guide *g,const Entry *e) {
- struct stat st;char line[256];SDL_Surface *image=NULL;
+ struct stat st;char line[256],priority[128]="",wanted[128]="",fallback[128]="";SDL_Surface *image=NULL;
  if(!g||!symbol_game||!symbol_guide||!symbol_map||!symbol_directory||strcmp(g->game,symbol_game)||strcmp(g->guide,symbol_guide))return NULL;
  if(lstat(symbol_directory,&st)||!S_ISDIR(st.st_mode))return NULL;
  if(lstat(symbol_map,&st)||!S_ISREG(st.st_mode)||st.st_size>32768)return NULL;
@@ -103,9 +103,16 @@ static SDL_Surface *guide_shared_symbol(const Guide *g,const Entry *e) {
  while(fgets(line,sizeof line,f)) {
   if(!strchr(line,'\n')&&!feof(f)){int c;while((c=fgetc(f))!='\n'&&c!=EOF){}continue;}
   line[strcspn(line,"\r\n")]=0;char *name=strchr(line,'\t');if(!name)continue;*name++=0;
-  if(!strcmp(line,e->id)&&!strchr(name,'\t')){image=guide_image_reference(symbol_directory,name);break;}
+  if(strlen(name)>=sizeof wanted || strchr(name,'\t'))continue;
+  if(line[0]=='!'&&!strcmp(line+1,e->id))strcpy(priority,name);
+  else if(!strcmp(line,e->id))strcpy(wanted,name);
+  else if(line[0]=='@'&&!strcmp(line+1,e->category))strcpy(fallback,name);
  }
- fclose(f);if(image)image_is_symbol=1;return image;
+ fclose(f);
+ if(*priority)image=guide_image_reference(symbol_directory,priority);
+ if(!image && *wanted)image=guide_image_reference(symbol_directory,wanted);
+ if(!image && *fallback)image=guide_image_reference(symbol_directory,fallback);
+ if(image)image_is_symbol=1;return image;
 }
 static SDL_Surface *guide_image(const char *tsv,const Guide *g,const Entry *e) {
     const char *slash=strrchr(tsv,'/'); char dir[1024],map[1024],line[256],priority[128]="",wanted[128]="",fallback[128]=""; struct stat st;

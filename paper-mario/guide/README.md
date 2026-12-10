@@ -1,9 +1,18 @@
-# Paper Mario PAL offline guide: M3.1 foundation
+# Paper Mario PAL offline guide
 
-This branch is based on the OoT offline-guide commit `8a112889`. The intended Paper Mario review is a separate, stacked change: once the OoT change is integrated, target the Paper Mario PR at that resulting base rather than introducing a second copy of `kit-guide`.
+The PAL Miyoo menu opens the app-local guide when `guide/content/guide.tsv`
+is usable. Interface and content language follow the effective menu language.
+The existing progress adapter supports 241 of 256 entries; the remaining 15
+are manual. Progress and settings are kept separately in `guide/progress/`
+and `guide/settings/`.
 
-`content/` preserves the 256-entry Paper Mario standard guide, its four legacy group mappings, hints, EN/FR/ES overlays, manifest and badge-image recipe from the existing UniversalGuide reference. `images/map.tsv` preserves the existing image references; the remaining image assets are generated locally from the player's ROM. The data's legacy TSV header uses guide ID `sample`; the existing manifest uses `standard`. The menu integration must account for that distinction rather than silently discarding existing progress.
+The PAL build compiles `tools/guide-converter/converter.c` from source. From the
+guide filter menu, **Generate images** locates the player's supported PAL ROM
+using the port's normal ROM search and creates optional images under
+`guide/images/`. The converter verifies the pinned recipe and normalized ROM,
+preserves existing valid images, and does not require network access. The
+package contains the converter and recipe, never a ROM or generated images.
 
-The PAL Miyoo build links the shared bitmap-font guide engine and the existing Paper Mario progress adapter. The reference adapter supports 241 of 256 IDs; the other 15 remain manual. This is a development foundation: guide menu access, app-local runtime directory initialization, image generation and regular packaging are not yet integrated or validated here. The intended runtime directories are `guide/content/`, `guide/images/`, `guide/tools/`, `guide/progress/` and `guide/settings/`. The preserved image map requires the Paper Mario image adapter to resolve it from the intended app-local path.
-
-No network catalog, downloads, TLS component or SDL_ttf is added by this foundation. The existing Paper Mario mapping and live-state adapter were retained without adding detection rules or changing their reward-in-progress handling. See the M3.1 evidence report for build inputs and validation limits.
+The adapted converter's provenance and licence notice are in
+`tools/guide-converter/UPSTREAM.md` and `LICENSE.miyoo64`. Guide content and
+converter rights remain subject to provenance review before publication.

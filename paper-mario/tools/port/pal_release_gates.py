@@ -74,6 +74,13 @@ PACKAGE_MODES = {
     'Apps/Paper Mario PAL.pak/config.json': 0o644,
     'Apps/Paper Mario PAL.pak/icon.png': 0o644,
 }
+# Only the authored guide content and the locally built tool are shipped.
+for name in ('groups.tsv', 'guide.tsv', 'guide_pal_badge_recipe.json', 'hints.tsv',
+             'manifest.ini', 'translations-en.tsv', 'translations-es.tsv', 'translations-fr.tsv'):
+    PACKAGE_MODES[APP+'guide/content/'+name] = 0o644
+PACKAGE_MODES[APP+'guide/images/map.tsv'] = 0o644
+PACKAGE_MODES[APP+'guide/LICENSE'] = 0o644
+PACKAGE_MODES[APP+'guide/tools/paper-mario-pal-image-converter'] = 0o755
 PACKAGE_DIRS = {APP+'data/', 'Roms/PORTS/Games/'}
 
 def validate_package(z):

@@ -11,6 +11,9 @@ static int saved,loads,controls,exited,muted,valid,resets,cancel_boot,guide_pres
 Guide *guide_load_new(const char *p){(void)p;if(!guide_present)return NULL;Guide *g=calloc(1,sizeof *g);assert(g);strcpy(g->game,"paper-mario-pal");strcpy(g->guide,"sample");g->count=1;return g;}
 int pm_guide_supported(const char *id){(void)id;return 0;}
 int pm_guide_live_query(void *ctx,const char *id){(void)ctx;(void)id;return -1;}
+int pm_guide_image_action(void *p){(void)p;return 0;}
+void miyoo_guide_set_shared_images(const char *a,const char *b,const char *c,const char *d){(void)a;(void)b;(void)c;(void)d;}
+void miyoo_guide_set_image_action(MiyooGuideImageAction a,void *b){(void)a;(void)b;}
 void miyoo_guide_set_language(int l){guide_language=l;}
 void miyoo_guide_set_capability(int (*f)(const char *)){(void)f;}
 void miyoo_guide_set_auto(int (*f)(void *,const char *),void *p){(void)f;(void)p;}
