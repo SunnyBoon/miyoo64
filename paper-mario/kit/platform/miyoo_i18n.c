@@ -50,7 +50,7 @@ static const char *const tr[MT_COUNT][4] = {
  [MT_RESET_CANCEL]={MIYOO_RESET_CANCEL_4},
  [MT_ACCEPT_HINT]={MIYOO_ACCEPT_4}, [MT_NAV_BACK_HINT]={MIYOO_BACK_4},
  [MT_RESET_WARNING]={MIYOO_RESET_WARNING_4},
- [MT_GUIDE]={"GUIDE", "GUIDE", "GUIDE", "GUÍA"}
+ [MT_GUIDE]={"GUIDE", "Guide", "GUIDE", "GUÍA"}
 };
 static int manual = MIYOO_AUTO, loaded;
 static int preview = MIYOO_MANUAL_AUTO;
