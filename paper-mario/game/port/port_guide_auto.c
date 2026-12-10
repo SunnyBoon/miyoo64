@@ -6,6 +6,11 @@ extern int savestate_boot_load_pending(void);
 static int read_game(void *ctx,int kind,int value) {
  (void)ctx; int mode=get_game_mode(); if (savestate_boot_load_pending() || (mode!=GAME_MODE_WORLD && mode!=GAME_MODE_BATTLE)) return -1;
  if (kind==PM_GUIDE_FLAG) return get_global_flag(value)!=0;
+ if (kind==PM_GUIDE_STORY) return get_global_byte(EVT_INDEX_OF_GAME_BYTE(GB_StoryProgress))>=value;
+ if (kind==PM_GUIDE_KEY) {
+  int i; for(i=0;i<32;i++) if(gPlayerData.keyItems[i]==value)return 1;
+  return 0;
+ }
  if (kind==PM_GUIDE_QUIZ) { int n=get_global_byte(EVT_INDEX_OF_GAME_BYTE(GB_CompletedQuizzes)); return n>=0 && n<=64 ? n>=value : -1; }
  if (kind==PM_GUIDE_CHEATO) { int n=get_global_byte(EVT_INDEX_OF_GAME_BYTE(GB_TIK15_RipCheato_PurchaseCount)); return n>=0 && n<=10 ? n>=value : -1; }
  if (kind==PM_GUIDE_KOOT) {

@@ -1,9 +1,24 @@
 #include "pm_guide_map.h"
-#include "saved_flag_names.h"
 #include "item_enum.h"
+#include "enums.h"
 static int id_equal(const char *a,const char *b) { while (*a && *a==*b) { a++; b++; } return *a==*b; }
-struct Rule { const char *id; int kind, value; };
+struct Rule { const char *id; int kind, value, item, parakarry; };
 static const struct Rule rules[]={
+    {"S2",PM_GUIDE_DELIVERY,EVT_INDEX_OF_GAME_FLAG(GF_KMR04_Tree3_Dolly),ITEM_DOLLY,0},
+    {"S34",PM_GUIDE_DELIVERY,EVT_INDEX_OF_GAME_FLAG(GF_IWA01_Item_Letter01),ITEM_LETTER_TO_MERLON,1},
+    {"S35",PM_GUIDE_DELIVERY,EVT_INDEX_OF_GAME_FLAG(GF_IWA03_Item_LettertoKolorado),ITEM_LETTER_TO_KOLORADO,1},
+    {"S36",PM_GUIDE_DELIVERY,EVT_INDEX_OF_GAME_FLAG(GF_SBK36_Tree9_Letter03),ITEM_LETTER_TO_MORT_T,0},
+    {"S37",PM_GUIDE_DELIVERY,EVT_INDEX_OF_GAME_FLAG(GF_DRO02_Item_Letter08),ITEM_LETTER_TO_NOMADIMOUSE,0},
+    {"S70",PM_GUIDE_FLAG,EVT_INDEX_OF_GAME_FLAG(GF_NOK14_HiddenPanel)},
+    {"S74",PM_GUIDE_FLAG,EVT_INDEX_OF_GAME_FLAG(GF_DRO02_HiddenPanel)},
+    {"S77",PM_GUIDE_DELIVERY,EVT_INDEX_OF_GAME_FLAG(GF_ARN02_Item_LetterFiceT),ITEM_LETTER_TO_FICE_T,0},
+    {"S96",PM_GUIDE_DELIVERY,EVT_INDEX_OF_GAME_FLAG(GF_SBK30_Tree2_Letter02),ITEM_LETTER_TO_GOOMPA,0},
+    {"S109",PM_GUIDE_DELIVERY,EVT_INDEX_OF_GAME_FLAG(GF_JAN01_Item_Letter11),ITEM_LETTER_TO_IGOR,0},
+    {"S113",PM_GUIDE_DELIVERY,EVT_INDEX_OF_GAME_FLAG(GF_JAN04_Tree2_Letter04),ITEM_LETTER_TO_RUSS_T,0},
+    {"S137",PM_GUIDE_DELIVERY,EVT_INDEX_OF_GAME_FLAG(GF_FLO17_Item_Letter09),ITEM_LETTER_TO_MINH_T,0},
+    {"S151",PM_GUIDE_DELIVERY,EVT_INDEX_OF_GAME_FLAG(GF_SAM04_Item_Letter05),ITEM_LETTER_TO_MAYOR_PENGUIN,0},
+    {"S152",PM_GUIDE_DELIVERY,EVT_INDEX_OF_GAME_FLAG(GF_SAM05_Item_Letter06),ITEM_LETTER_TO_MERLOW,0},
+    {"B40",PM_GUIDE_PEACH_BADGE,ITEM_DEEP_FOCUS_A},
     {"B1",1,ITEM_POWER_JUMP}, /* ITEM_POWER_JUMP */
     {"B2",1,ITEM_CLOSE_CALL}, /* ITEM_CLOSE_CALL */
     {"B3",1,ITEM_HAMMER_THROW}, /* ITEM_HAMMER_THROW */
@@ -255,6 +270,26 @@ int pm_guide_query(void *ctx,const char *id) {
  const PmGuideSource *s=(const PmGuideSource *)ctx; if (!s || !s->read || !id) return -1;
  for (unsigned i=0;i<sizeof rules/sizeof rules[0];i++) {
   if (id_equal(id,rules[i].id)) {
+   if(rules[i].kind==PM_GUIDE_DELIVERY) {
+    int found=s->read(s->ctx,PM_GUIDE_FLAG,rules[i].value), held, joined=1;
+    if(found!=0 && found!=1)return -1;
+    if(!found)return 0;
+    if(rules[i].parakarry) joined=s->read(s->ctx,PM_GUIDE_STORY,STORY_CH2_PARAKARRY_JOINED_PARTY);
+    if(joined!=0 && joined!=1)return -1;
+    if(!joined)return 0;
+    held=s->read(s->ctx,PM_GUIDE_KEY,rules[i].item);
+    return held==0?1:held==1?0:-1;
+   }
+   if(rules[i].kind==PM_GUIDE_PEACH_BADGE) {
+    int has=s->read(s->ctx,PM_GUIDE_BADGE,rules[i].value), retrieved, chapter;
+    if(has!=0 && has!=1)return -1;
+    if(!has)return 0;
+    retrieved=s->read(s->ctx,PM_GUIDE_FLAG,EVT_INDEX_OF_GAME_FLAG(GF_KKJ_Retrieved_DeepFocus));
+    if(retrieved!=0 && retrieved!=1)return -1;
+    if(retrieved)return 1;
+    chapter=s->read(s->ctx,PM_GUIDE_STORY,STORY_CH8_REACHED_PEACHS_CASTLE);
+    return chapter==0 || chapter==1 ? chapter : -1;
+   }
    int v=s->read(s->ctx,rules[i].kind,rules[i].value);
    return v==0 || v==1 ? v : -1;
   }
