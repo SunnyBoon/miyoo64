@@ -6,8 +6,7 @@ The progress adapter has rules for all 256 entries; natural reward sequences
 still need device validation. Progress and settings are kept separately in `guide/progress/`
 and `guide/settings/`.
 
-The PAL build compiles `tools/guide-converter/converter.c` from source. From the
-guide filter menu, **Generate images** locates the player's supported PAL ROM
+The PAL build compiles `tools/guide-converter/converter.c` from source. Pressing **SELECT** in the guide and confirming **Generate images** locates the player's supported PAL ROM
 using the port's normal ROM search and creates optional images under
 `guide/images/`. The converter verifies the pinned recipe and normalized ROM,
 preserves existing valid images, and does not require network access. The

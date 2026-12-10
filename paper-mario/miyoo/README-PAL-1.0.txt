@@ -54,8 +54,8 @@ OFFLINE GUIDE
 -------------
 The PAL game menu includes the offline Universal Guide in English, German and
 French, following the menu language. Guide content and the image converter are
-included. In the guide filter menu, Add ROM images creates optional images
-locally from the verified PAL ROM already on the card. The game and guide work
+included. Press SELECT in the guide and confirm Add ROM images to create
+optional images locally from the verified PAL ROM already on the card. The game and guide work
 without these images or a network connection. Guide progress and settings are
 kept in App/PaperMarioPAL/guide/ separately from the installed content.
 No ROMs or generated images are distributed in this package. Guide text and
