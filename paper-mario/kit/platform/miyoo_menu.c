@@ -34,6 +34,30 @@ extern void miyoo_glyph_extended(unsigned cp, unsigned char rows[11]);
 #include "miyoo_guide.h"
 #include "guide/guide.h"
 #include <sys/stat.h>
+#include <dirent.h>
+extern int pm_guide_slot(void);
+extern int pm_guide_file_menu(void);
+extern void __real_fio_save_game(int slot);
+
+/* PAL file selection writes a slot only on creation or copy. Leave
+ * ordinary saves and the source of a copy alone. */
+void __wrap_fio_save_game(int slot) {
+    __real_fio_save_game(slot);
+    if(!pm_guide_file_menu() || slot<0 || slot>=4)return;
+    DIR *dir=opendir("guide/progress");
+    if(!dir)return;
+    struct dirent *entry;
+    char suffix[16],path[320];
+    snprintf(suffix,sizeof suffix,".slot%d",slot);
+    while((entry=readdir(dir))){
+        size_t n=strlen(entry->d_name);
+        if(strncmp(entry->d_name,"pm.txt.",7) || n<strlen(suffix) ||
+           strcmp(entry->d_name+n-strlen(suffix),suffix))continue;
+        snprintf(path,sizeof path,"guide/progress/%s",entry->d_name);
+        if(progress_archive(path,"old"))fprintf(stderr,"Cannot archive %s\n",path);
+    }
+    closedir(dir);
+}
 extern int pm_guide_supported(const char *id);
 extern int pm_guide_live_query(void *ctx, const char *id);
 extern int pm_guide_image_action(void *ctx);
@@ -503,7 +527,7 @@ void handheld_menu_run(struct SDL_Surface *screen_) {
 #if defined(PM64) && defined(PM64_ROM_REGION_PAL)
                 else if (cur == I_LANGUAGE) { int l=miyoo_i18n_manual(); sLangChoice=l==MIYOO_AUTO?0:l+1; in_language=1; dirty=1; }
                 else if (cur == I_GUIDE && guide_available) {
-                    MiyooGuideConfig cfg={"paper-mario-pal","guide/content",NULL,"guide/progress/pm.txt","guide/settings/pm.ini"};
+                    MiyooGuideConfig cfg={"paper-mario-pal","guide/content",NULL,"guide/progress/pm.txt","guide/settings/pm.ini",pm_guide_slot()};
                     mkdir("guide/progress",0700); mkdir("guide/settings",0700);
                     sRemapScreen=screen;
                     miyoo_guide_set_language(miyoo_i18n_language());

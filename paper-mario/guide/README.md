@@ -39,3 +39,11 @@ No external wording comparison is claimed without an identifiable reference.
 Technical coordinates, item names and game flags document factual information;
 they do not establish authorship or grant permission to reuse prose. Further
 identifiable source records, if found, should be reviewed before publication.
+
+Manual checks and selection use a .slotN file per guide and loaded save.
+The game’s file menu starts a new or copied save with fresh checks and
+archives the destination’s previous files as .old.*. Unassigned global
+files remain untouched. Malformed files are moved to .bad.* so a clean
+file can be written. This preserves the damaged data for inspection.
+Settings remain shared. Savestates use the restored slot’s current manual
+checks. Automatic results are read from the restored game.

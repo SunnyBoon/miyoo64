@@ -1170,6 +1170,8 @@ def generate(plat, region='us'):
         # The asset region: PROGBITS on the desktop proxy; on the handheld the shipped link has it NOLOAD and a second,
         # identical link keeps its bytes and relocations (-q) for tools/assets/make_assets.py.
         asset_ld = f'{paths.container}/assets_' + ('progbits' if plat == 'pc' else 'noload') + '.ld'
+        if plat == 'miyoo' and region == 'pal':
+            ldflags += ' -Wl,--wrap=fio_save_game'
         ldflags += f' -Wl,-T,{paths.container}/dontsave.ld'
         lines += ['rule link', f'  command = {cc} {ldflags} -Wl,-T,{asset_ld} -o $out @$out.rsp {paths.container}/rom_syms.ld {libs}',
                   '  rspfile = $out.rsp', '  rspfile_content = $in', '  description = link $out', '',

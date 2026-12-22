@@ -101,7 +101,7 @@ static unsigned rd16(const unsigned char *p){return p[0]|((unsigned)p[1]<<8);}
 static uint32_t rd32(const unsigned char *p){return rd16(p)|((uint32_t)rd16(p+2)<<16);}
 static int is_valid_bmp(const unsigned char *p,size_t n) {
     uint32_t off,w,h,bits;
-    if(n<54 || n>1048576 || p[0]!='B' || p[1]!='M' || rd32(p+14)!=40 || rd16(p+26)!=1 || rd32(p+30)!=0) return 0;
+    if(n<54 || rd32(p+2)!=n || n>1048576 || p[0]!='B' || p[1]!='M' || rd32(p+14)!=40 || rd16(p+26)!=1 || rd32(p+30)!=0) return 0;
     off=rd32(p+10);w=rd32(p+18);h=rd32(p+22);bits=rd16(p+28);
     if(!w||w>512||!h||h>512||(bits!=24&&bits!=32)||off<54) return 0;
     return (uint64_t)off + (((uint64_t)w*bits+31)/32)*4*h<=n;
@@ -234,30 +234,16 @@ static int load_assets(const char *path,asset assets[72]) {
 static int write_all(int fd,const unsigned char *data,size_t size) {
     while(size){ssize_t n=write(fd,data,size);if(n<0&&errno==EINTR)continue;if(n<=0)return 0;data+=n;size-=(size_t)n;}return 1;
 }
-/* Never replace a concurrently created target. Some SD filesystems reject link(). */
-static int publish_missing(const char *candidate,const char *target) {
-    if(link(candidate,target)==0) {
-        if(unlink(candidate)) fprintf(stderr,"Kandidat konnte nicht entfernt werden: %s\n",strerror(errno));
-        return 0;
-    }
-    int link_error=errno;
-    if(link_error!=EPERM && link_error!=EOPNOTSUPP && link_error!=ENOSYS && link_error!=EXDEV) {
-        fprintf(stderr,"Neues Bild konnte nicht angelegt werden (link): %s\n",strerror(link_error));return 6;
-    }
-#if defined(SYS_renameat2)
-    /* Linux RENAME_NOREPLACE = 1; unlike plain rename(), it cannot clobber a user file. */
-    if(syscall(SYS_renameat2,AT_FDCWD,candidate,AT_FDCWD,target,1u)==0)return 0;
-    if(errno==ENOSYS || errno==EINVAL || errno==EOPNOTSUPP || errno==EPERM) {
-        fprintf(stderr,"Dateisystem unterstützt keinen sicheren Austausch: link=%s; renameat2=%s\n",strerror(link_error),strerror(errno));return 13;
-    }
-    fprintf(stderr,"Neues Bild konnte nicht angelegt werden (renameat2): %s\n",strerror(errno));return 6;
-#else
-    fprintf(stderr,"Sicherer Austausch nicht verfügbar: link=%s; renameat2 fehlt beim Build.\n",strerror(link_error));return 13;
-#endif
+static int validate_candidate(const char *path,unsigned char *bytes,size_t size,const char *hash) {
+    FILE *f=fopen(path,"rb");
+    if(!f)return 0;
+    int ok=fread(bytes,1,size,f)==size && fgetc(f)==EOF && !ferror(f);
+    if(fclose(f))return 0;
+    return ok && is_valid_bmp(bytes,size) && hash_matches(bytes,size,hash);
 }
 static int batch(const char *recipe,const char *rompath,const char *directory){
-    asset a[72];char root[PATH_MAX],path[PATH_MAX+256],priv[PATH_MAX+16],stage[PATH_MAX+32],staged[PATH_MAX+48];
-    unsigned char raster[512],pal[32],bmp[78054];int i,pending=0,custom=0,status=0,fd,staged_count=0;
+    asset a[72];char root[PATH_MAX],path[PATH_MAX+256],priv[PATH_MAX+16],staged[72][PATH_MAX+32]={{0}};
+    unsigned char raster[512],pal[32],bmp[78054];int i,pending=0,custom=0,status=0,fd;
     struct stat st;FILE *rom=NULL;
     if(!load_assets(recipe,a)){fputs("Ungültiges Asset-Rezept.\n",stderr);return 7;}
     if(!realpath(directory,root) || strcmp(root,directory) != 0 || snprintf(priv,sizeof(priv),"%s/private",root)>=(int)sizeof(priv))return 6;
@@ -280,7 +266,7 @@ static int batch(const char *recipe,const char *rompath,const char *directory){
     if(!pending){printf("Keine Erzeugung nötig; %d eigene gültige Bilder erhalten.\n",custom);return custom?11:0;}
     rom=fopen(rompath,"rb");if(!rom){int e=errno;fprintf(stderr,"ROM fehlt oder nicht lesbar: %s\n",strerror(e));return e==ENOENT?2:3;}
     status=verify(rom);if(status){fclose(rom);return status;}
-    if(snprintf(stage,sizeof(stage),"%s/.native-assets-XXXXXX",root)>=(int)sizeof(stage)||!mkdtemp(stage)){fprintf(stderr,"Temporäres Bildverzeichnis nicht verfügbar: %s\n",strerror(errno));fclose(rom);return 6;}
+    if((mkdir(priv,0700)&&errno!=EEXIST) || lstat(priv,&st) || !S_ISDIR(st.st_mode)){fclose(rom);return 6;}
     for(i=0;i<72;i++)if(a[i].needed){
         size_t bmp_size;
         if(!strcmp(a[i].method,"pal-superblock-orthographic-bmp24")) {
@@ -290,10 +276,11 @@ static int batch(const char *recipe,const char *rompath,const char *directory){
             render_ci4(raster,pal,bmp,strstr(a[i].method,"zero-dpi")!=NULL);bmp_size=27702;
         }
         if(!hash_matches(bmp,bmp_size,a[i].hash)){fputs("Erzeugtes BMP stimmt nicht mit Rezept überein.\n",stderr);status=7;goto done;}
-        if(snprintf(staged,sizeof(staged),"%s/%d",stage,i)>=(int)sizeof(staged)){status=6;goto done;}
-        fd=open(staged,O_WRONLY|O_CREAT|O_EXCL,0600);if(fd<0){status=6;goto done;}
-        if(!write_all(fd,bmp,bmp_size)||fsync(fd)){close(fd);unlink(staged);status=6;goto done;}
-        if(close(fd)){unlink(staged);status=6;goto done;}staged_count++;
+        snprintf(staged[i],sizeof staged[i],"%s/.bmp-XXXXXX",strchr(a[i].output,'/')?priv:root);
+        fd=mkstemp(staged[i]);
+        if(fd<0){staged[i][0]=0;status=6;goto done;}
+        int ok=write_all(fd,bmp,bmp_size) && !fsync(fd);
+        if(close(fd) || !ok || !validate_candidate(staged[i],bmp,bmp_size,a[i].hash)){status=6;goto done;}
     }
     /* Check destinations again before any replacement. */
     for(i=0;i<72;i++)if(a[i].needed){
@@ -301,18 +288,18 @@ static int batch(const char *recipe,const char *rompath,const char *directory){
         if(lstat(path,&st)==0){if(!a[i].existed || !S_ISREG(st.st_mode)||st.st_ino!=a[i].before.st_ino||st.st_size!=a[i].before.st_size||st.st_mtim.tv_sec!=a[i].before.st_mtim.tv_sec||st.st_mtim.tv_nsec!=a[i].before.st_mtim.tv_nsec){status=6;goto done;}}
         else if(errno!=ENOENT||a[i].existed){status=6;goto done;}
     }
-    if(mkdir(priv,0700)&&errno!=EEXIST){status=6;goto done;}
-    if(lstat(priv,&st)||!S_ISDIR(st.st_mode)||S_ISLNK(st.st_mode)){status=6;goto done;}
+    /* The directory lock serializes converter runs. Plain rename also
+     * works on FAT without hard links or renameat2 support. */
     for(i=0;i<72;i++)if(a[i].needed){
-        snprintf(path,sizeof(path),"%s/%s",root,a[i].output);snprintf(staged,sizeof(staged),"%s/%d",stage,i);
-        if(a[i].existed){if(rename(staged,path)){fprintf(stderr,"Beschädigtes Bild konnte nicht ersetzt werden: %s\n",strerror(errno));status=6;goto done;}}
-        else {status=publish_missing(staged,path);if(status)goto done;}
+        snprintf(path,sizeof(path),"%s/%s",root,a[i].output);
+        if(rename(staged[i],path)){status=6;goto done;}
+        staged[i][0]=0;
     }
     printf("%d Bilder erzeugt/repariert; %d eigene gültige Bilder erhalten.\n",pending,custom);if(custom)status=11;
 done:
     fclose(rom);
-    for(i=0;i<72;i++){snprintf(staged,sizeof(staged),"%s/%d",stage,i);unlink(staged);}rmdir(stage);
-    (void)staged_count;return status;
+    for(i=0;i<72;i++)if(staged[i][0])unlink(staged[i]);
+    return status;
 }
 
 static int central_recipe_supported(const char *path) {

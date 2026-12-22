@@ -3,8 +3,17 @@
 #if VERSION_PAL
 #include "pm_guide_map.h"
 extern int savestate_boot_load_pending(void);
+int pm_guide_slot(void) {
+ int mode=get_game_mode();
+ if(savestate_boot_load_pending() || (mode!=GAME_MODE_WORLD && mode!=GAME_MODE_BATTLE && mode!=GAME_MODE_PAUSE)
+    || !gGameStatusPtr || gGameStatusPtr->demoState!=DEMO_STATE_NONE || gGameStatusPtr->saveSlot>=4)return -1;
+ return gGameStatusPtr->saveSlot;
+}
+
+int pm_guide_file_menu(void) { return get_game_mode()==GAME_MODE_FILE_SELECT; }
+
 static int read_game(void *ctx,int kind,int value) {
- (void)ctx; int mode=get_game_mode(); if (savestate_boot_load_pending() || (mode!=GAME_MODE_WORLD && mode!=GAME_MODE_BATTLE)) return -1;
+ (void)ctx; if(pm_guide_slot()<0)return -1;
  if (kind==PM_GUIDE_FLAG) return get_global_flag(value)!=0;
  if (kind==PM_GUIDE_STORY) return get_global_byte(EVT_INDEX_OF_GAME_BYTE(GB_StoryProgress))>=value;
  if (kind==PM_GUIDE_KEY) {
