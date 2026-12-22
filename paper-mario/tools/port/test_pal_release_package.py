@@ -24,7 +24,7 @@ class PackageTests(unittest.TestCase):
         with self.archive() as z: gate.validate_package(z)
 
     def test_unexpected_rom_save_and_guide(self):
-        for name in ('App/PaperMarioPAL/rom.z64', 'App/PaperMarioPAL/data/pm64.sav', 'App/PaperMarioPAL/paper_mario_v4.tsv', '../escape'):
+        for name in ('App/PaperMarioPAL/rom.z64', 'App/PaperMarioPAL/data/pm64.sav', 'App/PaperMarioPAL/paper_mario_v4.tsv', 'App/PaperMarioPAL/guide/images/private/S1.bmp', '../escape'):
             with self.subTest(name=name), self.archive(extra=[name]) as z, self.assertRaises(AssertionError): gate.validate_package(z)
 
     def test_missing_entry(self):
@@ -36,5 +36,6 @@ class PackageTests(unittest.TestCase):
             warnings.simplefilter('ignore', UserWarning)
             with self.archive(duplicate=gate.APP+'pm64') as z, self.assertRaises(AssertionError): gate.validate_package(z)
         with self.archive(mode_override=(gate.APP+'pm64', stat.S_IFLNK | 0o777)) as z, self.assertRaises(AssertionError): gate.validate_package(z)
+        with self.archive(mode_override=(gate.APP+'guide/tools/paper-mario-pal-image-converter', stat.S_IFREG | 0o644)) as z, self.assertRaises(AssertionError): gate.validate_package(z)
 
 if __name__ == '__main__': unittest.main()

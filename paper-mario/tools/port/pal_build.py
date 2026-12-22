@@ -59,6 +59,17 @@ def main(argv=None):
                 command = command + ['CC=' + cc[0] + ' -Wno-error=return-type']
         subprocess.run(command, cwd=root, check=True)
     subprocess.run(['python3', '-B', 'tools/assets/emit_recipes.py', B+'/recipes-derived.json', B+'/assets.bin', '-o', B+'/recipes.bin', '--stamp', stamp], cwd=root, check=True)
+    import shutil
+    guide = root / B / 'guide'
+    (guide / 'content').mkdir(parents=True, exist_ok=True)
+    (guide / 'images').mkdir(parents=True, exist_ok=True)
+    for source in sorted((root / 'guide/content').iterdir()):
+        if source.is_file():
+            shutil.copyfile(source, guide / 'content' / source.name)
+    shutil.copyfile(root / 'guide/images/map.tsv', guide / 'images/map.tsv')
+    shutil.copyfile(root / 'guide/LICENSE', guide / 'LICENSE')
+    if not (guide / 'tools/paper-mario-pal-image-converter').is_file():
+        raise RuntimeError('PAL guide converter was not built')
     print('New PAL pair built with stamp '+stamp+'. Package and pass all release gates before distribution; no hardware validation is implied.')
     return 0
 
