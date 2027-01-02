@@ -93,8 +93,17 @@ def scan(tree, files):
         joined = Path(tmp)/'all-shipped-bytes'
         joined.write_bytes(b''.join(files.values()))
 
+        # Keep the Quest scanner and its exact input windows. A bytes slice here
+        # copies up to 2 MiB at every 16-byte step, nearly 2 TiB per cartridge.
+        # A read-only view passes the same bytes to zlib without those copies.
+        scanner = Path(tmp)/'leak_scan.py'
+        source = Path('tools/leak_scan.py').read_bytes()
+        window = b'z.decompress(rom[i:i + 0x200000])'
+        require(source.count(window) == 1, 'review changed Quest leak scanner')
+        scanner.write_bytes(source.replace(window, b'z.decompress(memoryview(rom)[i:i + 0x200000])'))
+
         def check(d):
-            out = sp.check_output([sys.executable, '-B', 'tools/leak_scan.py',
+            out = sp.check_output([sys.executable, '-B', scanner,
                                    tree/d/'rom.z64', '0', joined], text=True)
             require('0 ROM blocks (budget 0)' in out, 'invalid scan result ' + d)
             print('2  NET'+d, out.strip(), flush=True)
