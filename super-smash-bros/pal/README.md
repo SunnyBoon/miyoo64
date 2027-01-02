@@ -1,4 +1,4 @@
-# Super Smash Bros. PAL fidelity test build
+# Super Smash Bros. PAL
 
 Use a European NALP revision 0 cartridge dump. This one 32 MiB ROM contains English, French and German. The SHA-1 in big-endian byte order is 6ee8a41fef66280ce3e3f0984d00b96079442fb9. The US build remains the default.
 
@@ -11,9 +11,11 @@ export IMAGE=conker-m53-arm JOBS=2
 bash pal/release.sh /path/to/NALP.z64 /path/to/new-output
 ```
 
-The build selects PAL=1 in port/build/miyoo-pal. The release script checks the ROM, source provenance, save-state ranges and package inputs, then scans the executable and all other payloads against the cartridge and 2,149 decoded files. It retains the upstream allowance for matches in compiled decomp tables. Only the executable, icon, launcher and Onion configuration go into SmashPALFidelityTest.zip.
+The build selects PAL=1 in port/build/miyoo-pal. The release script checks the ROM, source provenance, save-state ranges and package inputs, then scans the executable and all other payloads against the cartridge and 2,149 decoded files. It retains the upstream allowance for matches in compiled decomp tables. Only the executable, icon, launcher and Onion configuration go into SmashPAL.zip.
 
-Extract at the card root. Put a verified, uncompressed dump in App/SmashPALFidelityTest or Roms/N64. The first launch builds data/romdata.bin. Allow space for that cache and saves. Use Up/Down and A at startup. The launcher remembers the most recent language in data/language. The Miyoo menu follows that choice. One cartridge means shared SRAM and states across languages. Back up data before upgrades. Save states require the matching build.
+If `App/SmashPAL` already exists, back up the entire folder, including `data`, and move it outside `App` before extracting. Keep the old saves, save states and cache separate. There is no automatic migration.
+
+Extract `SmashPAL.zip` at the SD card root. Put a verified, uncompressed dump in `App/SmashPAL` or `Roms/N64` and launch **Super Smash Bros. PAL** from Onion. The first launch builds data/romdata.bin. Allow space for that cache and saves. Use Up/Down and A at startup. The launcher remembers the most recent language in data/language. The Miyoo menu follows that choice. One cartridge means shared SRAM and states across languages. Back up data before upgrades. Save states require the matching build.
 
 ## Implementation and limits
 
@@ -28,7 +30,7 @@ The native C implementation uses the existing port's common routines. The follow
 * The loader already supplies European fighter data and motion events, including Link and Samus air speed, Link's weight multiplier and the modified attack scripts. Apply the extra code constants for Link's aerial Spin Attack (72 upwards, 0.4 drift after the attack and 0.78 landing animation rate) and Samus's Screw Attack (17 horizontal limit). See `0xe0918`, `0xe0588`, `0x1090a8`, `0xda2f8`, `0xda47c` and `0xda4d4`.
 * Sound numbers in fighter attributes and cartridge motion scripts are already regional. Convert them to the engine enumeration once before the existing language mapping. Compiled scripts use engine numbers directly.
 
-This is a targeted PAL adaptation of the US decompilation. There is no matching PAL build of the entire game here. Fighter traces cover selected actions. CPU decisions, all stage and item behavior, scoring, physical input and audio timing still require broader reference tests. Some text remains English. Keep data separate from SmashPAL and never import its save states.
+This is a targeted PAL adaptation of the US decompilation. There is no matching PAL build of the entire game here. Fighter traces cover selected actions. CPU decisions, all stage and item behavior, scoring, physical input and audio timing still require broader reference tests. Some text remains English. Save states from the original PAL build are incompatible with this build.
 
 ## Manual checks
 
