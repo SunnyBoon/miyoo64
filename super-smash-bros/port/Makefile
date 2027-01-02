@@ -28,6 +28,7 @@ endif
 ifeq ($(PAL),1)
   BUILD := $(BUILD)-pal
   OPT_PAL := -DSSB_PAL
+  $(BUILD)/kit/platform/miyoo_remap.o: PORT_CFLAGS += -I../../kit-i18n
 endif
 TARGET   := $(BUILD)/ssb64
 
