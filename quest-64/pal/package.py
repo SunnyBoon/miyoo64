@@ -95,12 +95,16 @@ def scan(tree, files):
 
         # Keep the Quest scanner and its exact input windows. A bytes slice here
         # copies up to 2 MiB at every 16-byte step, nearly 2 TiB per cartridge.
-        # A read-only view passes the same bytes to zlib without those copies.
+        # zlib can also copy the entire unconsumed tail on an invalid stream.
+        # Probe 64 bytes first. Feed the rest to the same object so even an
+        # early EOF leaves the scanner's original unused_data calculation intact.
         scanner = Path(tmp)/'leak_scan.py'
         source = Path('tools/leak_scan.py').read_bytes()
         window = b'z.decompress(rom[i:i + 0x200000])'
         require(source.count(window) == 1, 'review changed Quest leak scanner')
-        scanner.write_bytes(source.replace(window, b'z.decompress(memoryview(rom)[i:i + 0x200000])'))
+        probe = (b'z.decompress(memoryview(rom)[i:i + 64]) + '
+                 b'z.decompress(memoryview(rom)[i + 64:i + 0x200000])')
+        scanner.write_bytes(source.replace(window, probe))
 
         def check(d):
             out = sp.check_output([sys.executable, '-B', scanner,
