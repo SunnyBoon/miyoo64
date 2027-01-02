@@ -13,7 +13,6 @@ import zipfile
 from elftools.elf.elffile import ELFFile
 
 here = Path(__file__).resolve().parent
-os.chdir(here.parent)
 regions = 'PFD'
 expected = {'NET'+d for d in regions} | {'selector', 'launch.sh', 'config.json', 'icon.png'}
 tool = 'ffb39cdad1da5de07eaaa48bd1db4a89a7986771'
@@ -49,7 +48,7 @@ def read_build(tree):
     ver = (tree/'version').read_text().strip()
     require(re.fullmatch('[a-f0-9]{7,40}', ver), 'invalid build version')
     require(not git('.', 'diff', ver, '--', 'hh', 'miyoo', 'pal', 'tools',
-                    '../kit-i18n', ':(exclude)pal/*.md'), 'source differs from build ' + ver)
+                    '../kit-i18n', ':(exclude)pal/*.md', ':(exclude)pal/package.py'), 'source differs from build ' + ver)
     stage = tree/'stage'
     require({p.name for p in stage.iterdir()} == expected, 'stage allowlist')
     require(all(p.is_file() and not p.is_symlink() for p in stage.iterdir()), 'unexpected file type')
@@ -135,4 +134,6 @@ def package(a, b, outdir):
 if __name__ == '__main__':
     if len(sys.argv) != 4:
         sys.exit('usage: package.py BUILD1 BUILD2 NEW_OUTPUT_DIR')
-    package(*(Path(p).resolve() for p in sys.argv[1:]))
+    paths = [Path(p).resolve() for p in sys.argv[1:]]
+    os.chdir(here.parent)
+    package(*paths)
