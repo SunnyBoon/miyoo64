@@ -181,12 +181,21 @@ static void panel(SDL_Surface *s, int x, int y, int w, int h) {
 
 static void slot_label(char *buf, size_t n, int item) {
     if (item == I_LOAD && sAutoSel && AUTO_AVAILABLE()) snprintf(buf, n, "<  AUTO SAVE  >");
+#ifdef SSB_PAL
+    else if (ssb_pal_language == 1) snprintf(buf, n, "< PLATZ %d >", sSlot);
+    else if (ssb_pal_language == 2) snprintf(buf, n, "< EMPLACEMENT %d >", sSlot);
+#endif
     else snprintf(buf, n, "<   SLOT %d   >", sSlot);
 }
 
 static void compose_menu(int cur, int confirm) {
     SDL_BlitSurface(sBackup, NULL, sDraw, NULL);
-    const int pw = 420, ph = 374, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2; /* centred (640x480 or the panel) */
+#ifdef SSB_PAL
+    const int pw = 580; /* Leave room for SPIELSTAND SPEICHERN and the localized footer. */
+#else
+    const int pw = 420;
+#endif
+    const int ph = 374, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2; /* centred (640x480 or the panel) */
     panel(sDraw, px, py, pw, ph);
     text_centered(sDraw, py + 34, 3, HH_GAME_TITLE, C_TEXT);
     fill(sDraw, px + 30, py + 62, pw - 60, 2, C_EDGE);
