@@ -3298,6 +3298,17 @@ void ifCommonBattlePauseUpdateInterface(void)
     }
 }
 
+#ifdef SSB_PAL
+/* NALP 0x91a2c (unpause) and 0x91c1c (GO) both count the current
+ * update. Reset the stamp before gcRunAll processes the timer object. */
+static void ifCommonStartPALTimer(void)
+{
+    sIFCommonTimerIsStarted = TRUE;
+    sIFCommonTimerStamp = 0;
+    sySchedulerSetTicCount(1);
+}
+#endif
+
 // 0x80114588
 void ifCommonBattlePauseRestoreInterfaceAll(void)
 {
@@ -3331,6 +3342,9 @@ void ifCommonBattlePauseRestoreInterfaceAll(void)
     {
         ftParamSetModelPartDetailAll(gSCManagerBattleState->players[sIFCommonBattlePausePlayer].fighter_gobj, sIFCommonBattlePausePlayerDetail);
     }
+#ifdef SSB_PAL
+    ifCommonStartPALTimer();
+#endif
     gcRunAll();
 }
 
@@ -3400,10 +3414,14 @@ void ifCommonBattleUpdateInterfaceAll(void)
     }
     else if (sIFCommonTimerIsStarted == FALSE)
     {
+#ifdef SSB_PAL
+        ifCommonStartPALTimer();
+#else
         sIFCommonTimerIsStarted = TRUE;
         sIFCommonTimerStamp = 0;
 
         sySchedulerSetTicCount(0);
+#endif
     }
     switch (gSCManagerBattleState->game_status)
     {
