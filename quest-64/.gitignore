@@ -25,3 +25,17 @@
 *.log
 gen/
 __pycache__/
+
+!pal/
+!pal/*.py
+!pal/*.sh
+!pal/*.patch
+!pal/*.md
+!pal/*.c
+!pal/*.h
+!pal/Makefile
+!pal/hle.txt
+!pal/app/
+!pal/app/*.c
+!pal/app/*.sh
+!pal/app/config.json

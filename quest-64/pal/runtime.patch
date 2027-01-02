@@ -1,0 +1,268 @@
+--- a/Makefile.common
++++ b/Makefile.common
+@@ -88 +88 @@
+-	  "$$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n' | sed 's/^./8/')" "$(HH_VERSION)" "$(HH_RELEASE)" > $@
++	  "$$(cat $(REC_O) $(PORT_O) | sha256sum | cut -c1-8 | sed 's/^./8/')" "$(HH_VERSION)" "$(HH_RELEASE)" > $@
+--- a/gfx/hh_even.h
++++ b/gfx/hh_even.h
+@@ -84 +84 @@
+-    const uint64_t now = hh_host_ns(), next = hh_vi_host_ns(hh_vicount + 1), r = 1000000000u / 60u;
++    const uint64_t now = hh_host_ns(), next = hh_vi_host_ns(hh_vicount + 1), r = 1000000000u / 50u;
+--- a/hh_boot.c
++++ b/hh_boot.c
+@@ -90 +90 @@
+- * at 0x80000300 (TV type NTSC, ROM base, cold reset, 4 MB). */
++ * at 0x80000300 (TV type PAL, ROM base, cold reset, 4 MB). */
+@@ -103 +103 @@
+-    hh_wr32(0x80000300u, 1);           /* osTvType: NTSC */
++    hh_wr32(0x80000300u, 0);           /* osTvType: PAL */
+@@ -164,2 +164,2 @@
+-    if (memcmp(hh_rom + 0x20, "Quest 64 ", 9) != 0 || hh_rom[0x3E] != 'E') {
+-        fprintf(stderr, "FATAL: %s is not Quest 64 (USA)\n", path);
++    if (n != 0x1000000u || memcmp(hh_rom + 59, "NET", 3) || hh_rom[62] != HMC_REGION || hh_rom[63]) {
++        fprintf(stderr, "FATAL: %s is not the selected Holy Magic Century PAL cartridge\n", path);
+@@ -475 +475 @@
+-        printf("SESSION q64 %s version %s build %08X\n", port_build_release, port_build_version, (unsigned)port_build_stamp);
++        printf("SESSION hmc %s version %s build %08X\n", port_build_release, port_build_version, (unsigned)port_build_stamp);
+--- a/hh_hw.c
++++ b/hh_hw.c
+@@ -27 +27 @@
+-s32 osTvType = OS_TV_NTSC;
++s32 osTvType = OS_TV_PAL;
+@@ -620 +620 @@
+-#define HH_VI_NTSC_CLOCK 48681812u
++#define HH_VI_PAL_CLOCK 49656530u
+@@ -647 +647 @@
+-    return (u64)(len / 4) * g_ai_dacrate * HH_COUNT_HZ / HH_VI_NTSC_CLOCK;
++    return (u64)(len / 4) * g_ai_dacrate * HH_COUNT_HZ / HH_VI_PAL_CLOCK;
+@@ -665 +665 @@
+-    f32 f = HH_VI_NTSC_CLOCK / (f32)frequency + .5f;
++    f32 f = HH_VI_PAL_CLOCK / (f32)frequency + .5f;
+@@ -670 +670 @@
+-    return HH_VI_NTSC_CLOCK / (s32)dacRate;
++    return HH_VI_PAL_CLOCK / (s32)dacRate;
+@@ -679 +679 @@
+-    played = (now - g_ai[0].start) * HH_VI_NTSC_CLOCK / ((u64)g_ai_dacrate * HH_COUNT_HZ) * 4;
++    played = (now - g_ai[0].start) * HH_VI_PAL_CLOCK / ((u64)g_ai_dacrate * HH_COUNT_HZ) * 4;
+@@ -714 +714 @@
+-        hh_plat_audio_out(out, n * 4, HH_VI_NTSC_CLOCK / g_ai_dacrate);
++        hh_plat_audio_out(out, n * 4, HH_VI_PAL_CLOCK / g_ai_dacrate);
+@@ -778 +778 @@
+- * render's wall time), the mean and the worst second (60 retraces) */
++ * render's wall time), the mean and the worst second (50 retraces) */
+@@ -794 +794 @@
+-    if (vicount - w0 >= 60) {
++    if (vicount - w0 >= 50) {
+@@ -801 +801 @@
+-                   (unsigned)ovl, (unsigned)v0, (unsigned)vicount, n, 60.0 * n / (vicount - v0), (double)(cpu - c0) / 1000.0 / n,
++                   (unsigned)ovl, (unsigned)v0, (unsigned)vicount, n, 50.0 * n / (vicount - v0), (double)(cpu - c0) / 1000.0 / n,
+--- a/hh_input.c
++++ b/hh_input.c
+@@ -0,0 +1 @@
++#include "menu.h"
+@@ -132,11 +133,11 @@
+-    { MR_A, MB_A, 0, 0, "ATTACK, TALK, OK" },
+-    { MR_B, MB_B, 0, 0, "CANCEL, CAMERA" },
+-    { MR_CUP, MB_X, 0, 0, "FIRE SPELLS" },
+-    { MR_CLEFT, MB_Y, 0, 0, "EARTH SPELLS" },
+-    { MR_CDOWN, MB_R2, 0, 0, "WATER SPELLS" },
+-    { MR_CRIGHT, MB_SELECT, 0, 0, "WIND SPELLS" },
+-    { MR_Z, MB_L2, 0, 0, "ATTACK, TALK (AS A)" },
+-    { MR_L, MB_L1, 0, 0, "FIELD CAMERA NEAR, FAR" },
+-    { MR_R, MB_R1, 0, 0, "ITEMS" },
+-    { MR_START, MB_START, 0, 0, "MENU" },
+-    { MR_STICK, MB_DPAD, 0, 0, "WALK, MENUS" },
++    { MR_A, MB_A, 0, 0, HMC("ATTACK, TALK, OK", "ANGRIFF, REDEN, OK", "ATTAQUER, PARLER, OK") },
++    { MR_B, MB_B, 0, 0, HMC("CANCEL, CAMERA", "ZURÜCK, KAMERA", "RETOUR, CAMÉRA") },
++    { MR_CUP, MB_X, 0, 0, HMC("FIRE SPELLS", "FEUER", "FEU") },
++    { MR_CLEFT, MB_Y, 0, 0, HMC("EARTH SPELLS", "ERDE", "TERRE") },
++    { MR_CDOWN, MB_R2, 0, 0, HMC("WATER SPELLS", "WASSER", "EAU") },
++    { MR_CRIGHT, MB_SELECT, 0, 0, HMC("WIND SPELLS", "WIND", "VENT") },
++    { MR_Z, MB_L2, 0, 0, HMC("ATTACK, TALK (AS A)", "ANGRIFF, REDEN (A)", "ATTAQUER, PARLER (A)") },
++    { MR_L, MB_L1, 0, 0, HMC("FIELD CAMERA NEAR, FAR", "KAMERA NAH / FERN", "CAMÉRA PRÈS / LOIN") },
++    { MR_R, MB_R1, 0, 0, HMC("ITEMS", "GEGENSTÄNDE", "OBJETS") },
++    { MR_START, MB_START, 0, 0, HMC("MENU", "MENÜ", "MENU") },
++    { MR_STICK, MB_DPAD, 0, 0, HMC("WALK, MENUS", "GEHEN, MENÜS", "MARCHER, MENUS") },
+--- a/hh_os.c
++++ b/hh_os.c
+@@ -542 +542 @@
+-        g_dp_grace = (u64)(ms > 0 ? ms : 0) * (HH_VI_COUNTS * 60u / 1000u);
++        g_dp_grace = (u64)(ms > 0 ? ms : 0) * (HH_VI_COUNTS * 50u / 1000u);
+--- a/hh_os.h
++++ b/hh_os.h
+@@ -10 +10 @@
+-#define HH_VI_COUNTS 781250u     /* one 60 Hz retrace in osGetCount() units */
++#define HH_VI_COUNTS 937500u     /* one 50 Hz retrace in osGetCount() units */
+--- a/hh_plat.c
++++ b/hh_plat.c
+@@ -51 +51 @@
+-            snprintf(home, sizeof(home), "/mnt/SDCARD/App/Quest64/data");
++            snprintf(home, sizeof(home), "/mnt/SDCARD/App/HolyMagicCenturyPAL/data");
+@@ -218 +218 @@
+-    if (vicount % 60 == 0 && (getenv(HH_ENV("LOGVERBOSE")) != NULL || getenv(HH_ENV("BENCH_CHILD")) != NULL)) /* per-second chatter: Bench, or BK_LOGVERBOSE=1 (debug.cfg logverbose=1) */
++    if (vicount % 50 == 0 && (getenv(HH_ENV("LOGVERBOSE")) != NULL || getenv(HH_ENV("BENCH_CHILD")) != NULL)) /* per-second chatter: Bench, or BK_LOGVERBOSE=1 (debug.cfg logverbose=1) */
+--- a/kit/platform/miyoo_menu.c
++++ b/kit/platform/miyoo_menu.c
+@@ -0,0 +1 @@
++#include "menu.h"
+@@ -47 +48 @@
+-static const char *ITEM[I_COUNT] = { "RESUME", "SAVE STATE", "LOAD STATE", "CONTROLS", "EXIT GAME" };
++static const char *ITEM[I_COUNT] = { TR(RESUME), TR(SAVE), TR(LOAD), TR(CONTROLS), TR(EXIT) };
+@@ -74,4 +75,3 @@
+-    for (; *t; t++, x += 8 * k) {
+-        const unsigned ch = (unsigned char)*t;
+-        if (ch < 0x20 || ch > 0x7E) continue;
+-        const uint8_t *g = kMiyooFont[ch - 0x20];
++    for (; *t; x += 8 * k) {
++        uint8_t g[8];
++        miyoo_glyph(miyoo_utf8_next(&t), g);
+@@ -95 +95 @@
+-static int text_w(const char *t, int k) { return (int)strlen(t) * 8 * k; }
++static int text_w(const char *t, int k) { return miyoo_utf8_width(t, k); }
+@@ -152,2 +152,2 @@
+-    if (item == I_LOAD && sAutoSel && AUTO_AVAILABLE()) snprintf(buf, n, "<  AUTO SAVE  >");
+-    else snprintf(buf, n, "<   SLOT %d   >", sSlot);
++    if (item == I_LOAD && sAutoSel && AUTO_AVAILABLE()) snprintf(buf, n, HMC_AUTO);
++    else snprintf(buf, n, HMC_SLOT, sSlot);
+@@ -158 +158 @@
+-    const int pw = 420, ph = 374, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2; /* centred (640x480 or the panel) */
++    const int pw = 580, ph = 374, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2; /* centred (640x480 or the panel) */
+@@ -173 +173 @@
+-        text_centered(sDraw, info_y + 14, 2, confirm ? "ARE YOU SURE? (A)" : (au || savestate_slot_valid(sSlot)) ? "USED" : "FREE",
++        text_centered(sDraw, info_y + 14, 2, confirm ? TR(SURE) : (au || savestate_slot_valid(sSlot)) ? TR(USED) : TR(FREE),
+@@ -176 +176 @@
+-        text_centered(sDraw, info_y, 2, "ARE YOU SURE? (A)", C_SEL);
++        text_centered(sDraw, info_y, 2, TR(SURE), C_SEL);
+@@ -178 +178 @@
+-        text_centered(sDraw, info_y, 2, "A: SELECT   B/MENU: BACK", C_DIM);
++        text_centered(sDraw, info_y, 2, TR(ACCEPT) "  " TR(BACK), C_DIM);
+@@ -235 +235 @@
+-/* EXIT GAME and a power-off (savestate.c): "SAVING..." over the dimmed game, on the screen before the write begins. A
++/* EXIT GAME and a power-off (savestate.c): TR(SAVING) over the dimmed game, on the screen before the write begins. A
+@@ -240 +240 @@
+-    const int pw = 360, ph = 130, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2;
++    const int pw = 440, ph = 130, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2;
+@@ -242,2 +242,2 @@
+-    text_centered(sDraw, py + 48, 4, "SAVING...", C_TEXT);
+-    text_centered(sDraw, py + 98, 2, "PLEASE WAIT", C_DIM);
++    text_centered(sDraw, py + 48, 4, TR(SAVING), C_TEXT);
++    text_centered(sDraw, py + 98, 2, HMC_WAIT, C_DIM);
+@@ -298,4 +298,3 @@
+-    for (const char *t = msg; *t; t++, x0 += 16) {
+-        const unsigned ch = (unsigned char)*t;
+-        if (ch < 0x20 || ch > 0x7E) continue;
+-        const uint8_t *g = kMiyooFont[ch - 0x20];
++    for (const char *t = msg; *t; x0 += 16) {
++        uint8_t g[8];
++        miyoo_glyph(miyoo_utf8_next(&t), g);
+@@ -420 +419 @@
+-    static const char *OPT[2] = { "RESUME GAME", "NEW GAME" };
++    static const char *OPT[2] = { TR(RESUME_GAME), TR(NEW_GAME) };
+@@ -428 +427 @@
+-            text_centered(sDraw, oy + 120, 4, HH_TITLE_CAPS, C_TEXT);
++            text_centered(sDraw, oy + 120, 3, HH_TITLE_CAPS, C_TEXT);
+@@ -430 +429 @@
+-            if (confirm) text_centered(sDraw, oy + 400, 2, "ARE YOU SURE? (A)", C_SEL);
++            if (confirm) text_centered(sDraw, oy + 400, 2, TR(SURE), C_SEL);
+@@ -494 +493 @@
+-    handheld_menu_notify("SAVED SLOT 1");
++    handheld_menu_notify(TR(SAVE_FAILED));
+--- a/kit/platform/miyoo_remap.c
++++ b/kit/platform/miyoo_remap.c
+@@ -0,0 +1 @@
++#include "menu.h"
+@@ -184,4 +185,3 @@
+-    for (; *t; t++, x += 8 * k) {
+-        const unsigned ch = (unsigned char)*t;
+-        if (ch < 0x20 || ch > 0x7E) continue;
+-        const uint8_t *g = kMiyooFont[ch - 0x20];
++    for (; *t; x += 8 * k) {
++        uint8_t g[8];
++        miyoo_glyph(miyoo_utf8_next(&t), g);
+@@ -193 +193 @@
+-static int text_w(const char *t, int k) { return (int)strlen(t) * 8 * k; }
++static int text_w(const char *t, int k) { return miyoo_utf8_width(t, k); }
+@@ -296 +296 @@
+-    text_c(px + pw / 2, py + 26, 3, "CONTROLS", C_TEXT);
++    text_c(px + pw / 2, py + 26, 3, TR(CONTROLS), C_TEXT);
+@@ -305 +305 @@
+-            text_c(px + pw / 2, cy + 1, 2, "RESET TO DEFAULT", sel ? C_SEL : C_TEXT);
++            text_c(px + pw / 2, cy + 1, 2, TR(RESET_DEFAULT), sel ? C_SEL : C_TEXT);
+@@ -313 +313 @@
+-        int x = px + 396;
++        int x = px + 410;
+@@ -315 +315 @@
+-            if (blink) text(x, cy - 7, 2, "PRESS...", C_SEL);
++            if (blink) text(x, cy - 7, 2, TR(PRESS), C_SEL);
+@@ -334 +334 @@
+-        text_c(px + pw / 2, fy, 2, "PRESS THE NEW BUTTON  MENU: CANCEL", C_SEL);
++        text_c(px + pw / 2, fy, 2, TR(PRESS_NEW), C_SEL);
+@@ -339 +339 @@
+-        text_c(px + pw / 2, fy, 2, "RESET ALL? A: YES  B: NO", C_SEL);
++        text_c(px + pw / 2, fy, 2, TR(RESET_ALL), C_SEL);
+@@ -341 +341 @@
+-        text_c(px + pw / 2, fy, 2, "A: RESET   B: BACK", C_DIM);
++        text_c(px + pw / 2, fy, 2, TR(RESET_HINT), C_DIM);
+@@ -343 +343 @@
+-        text_c(px + pw / 2, fy, 2, "FIXED   B: BACK", C_DIM);
++        text_c(px + pw / 2, fy, 2, TR(FIXED), C_DIM);
+@@ -345 +345 @@
+-        text_c(px + pw / 2, fy, 2, "A: CHANGE   B: BACK", C_DIM);
++        text_c(px + pw / 2, fy, 2, TR(CHANGE), C_DIM);
+@@ -690,4 +690,3 @@
+-    for (; *t; t++, x += 8 * k) {
+-        const unsigned ch = (unsigned char)*t;
+-        if (ch < 0x20 || ch > 0x7E) continue;
+-        const uint8_t *g = kMiyooFont[ch - 0x20];
++    for (; *t; x += 8 * k) {
++        uint8_t g[8];
++        miyoo_glyph(miyoo_utf8_next(&t), g);
+@@ -699 +698 @@
+-static int text_w(const char *t, int k) { return (int)strlen(t) * 8 * k; }
++static int text_w(const char *t, int k) { return miyoo_utf8_width(t, k); }
+@@ -807 +806 @@
+-    text_c(px + pw / 2, py + 26, 3, "CONTROLS", C_TEXT);
++    text_c(px + pw / 2, py + 26, 3, TR(CONTROLS), C_TEXT);
+@@ -816 +815 @@
+-            text_c(px + pw / 2, cy + 1, 2, "RESET TO DEFAULT", sel ? C_SEL : C_TEXT);
++            text_c(px + pw / 2, cy + 1, 2, TR(RESET_DEFAULT), sel ? C_SEL : C_TEXT);
+@@ -824 +823 @@
+-        int x = px + 396;
++        int x = px + 410;
+@@ -826 +825 @@
+-            if (blink) text(x, cy - 7, 2, "PRESS...", C_SEL);
++            if (blink) text(x, cy - 7, 2, TR(PRESS), C_SEL);
+@@ -845 +844 @@
+-        text_c(px + pw / 2, fy, 2, "PRESS THE NEW BUTTON  MENU: CANCEL", C_SEL);
++        text_c(px + pw / 2, fy, 2, TR(PRESS_NEW), C_SEL);
+@@ -848 +847 @@
+-        snprintf(buf, sizeof(buf), "%s %.10s? A: YES  B: NO", map_inv(row_out(&miyoo_remap_rows[cur])) ? "SWAP WITH" : "TAKE FROM",
++        snprintf(buf, sizeof(buf), HMC_SWAP, map_inv(row_out(&miyoo_remap_rows[cur])) ? TR(SWAP) : TR(TAKE),
+@@ -852 +851 @@
+-        text_c(px + pw / 2, fy, 2, "RESET ALL? A: YES  B: NO", C_SEL);
++        text_c(px + pw / 2, fy, 2, TR(RESET_ALL), C_SEL);
+@@ -854 +853 @@
+-        text_c(px + pw / 2, fy, 2, "A: RESET   B: BACK", C_DIM);
++        text_c(px + pw / 2, fy, 2, TR(RESET_HINT), C_DIM);
+@@ -856 +855 @@
+-        text_c(px + pw / 2, fy, 2, "FIXED   B: BACK", C_DIM);
++        text_c(px + pw / 2, fy, 2, TR(FIXED), C_DIM);
+@@ -858 +857 @@
+-        text_c(px + pw / 2, fy, 2, "A: CHANGE   B: BACK", C_DIM);
++        text_c(px + pw / 2, fy, 2, TR(CHANGE), C_DIM);
+--- a/kit/platform/savestate.c
++++ b/kit/platform/savestate.c
+@@ -0,0 +1 @@
++#include "menu.h"
+@@ -863,4 +864,4 @@
+-    if (!ok)                         snprintf(msg, sizeof(msg), "%s", save ? "SAVE FAILED" : "LOAD FAILED");
+-    else if (save)                   snprintf(msg, sizeof(msg), "SAVED SLOT %d", slot);
+-    else if (slot == QUICKSAVE_SLOT) snprintf(msg, sizeof(msg), "LOADED AUTO SAVE");
+-    else                             snprintf(msg, sizeof(msg), "LOADED SLOT %d", slot);
++    if (!ok)                         snprintf(msg, sizeof(msg), "%s", save ? TR(SAVE_FAILED) : TR(LOAD_FAILED));
++    else if (save)                   snprintf(msg, sizeof(msg), TR(SAVED), slot);
++    else if (slot == QUICKSAVE_SLOT) snprintf(msg, sizeof(msg), TR(LOADED_AUTO));
++    else                             snprintf(msg, sizeof(msg), TR(LOADED), slot);
+@@ -910 +911 @@
+-            if (!do_save(QUICKSAVE_SLOT)) handheld_menu_notify_wait("SAVE FAILED");
++            if (!do_save(QUICKSAVE_SLOT)) handheld_menu_notify_wait(TR(SAVE_FAILED));
