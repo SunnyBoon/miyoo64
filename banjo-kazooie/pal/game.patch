@@ -213,12 +213,16 @@ index 9475d843..003faab0 100644
 +        }
 +    }
 diff --git a/src/core2/code_5DBC0.c b/src/core2/code_5DBC0.c
-index 50637e4c..60e12346 100644
+index 50637e4c..5972fe4c 100644
 --- a/src/core2/code_5DBC0.c
 +++ b/src/core2/code_5DBC0.c
 @@ -152 +152 @@ s32 func_802E4E54(u8 font_id) {
 -        D_8037E900->unk4[sp24].font_bin = (BKSprite *)assetcache_get(font_id + 0x6E9);
 +        D_8037E900->unk4[sp24].font_bin = (BKSprite *)assetcache_get(font_id + SPRITE_DIALOG_FONT_ALPHAMASK);
+@@ -558,0 +559,3 @@ void func_802E6820(s32 arg0) {
++                /* PAL shares this sprite with print.c. Its FontLetter entries point
++                   into the sprite, so moving only the debug font would leave stale pointers. */
++                if (D_8037E900->unk4[var_s5].font_id == 0) continue;
 diff --git a/src/core2/code_94620.c b/src/core2/code_94620.c
 index 7acc55d4..6252bb67 100644
 --- a/src/core2/code_94620.c
