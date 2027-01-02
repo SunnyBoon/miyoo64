@@ -1,0 +1,6 @@
+{
+  "label": "Banjo-Kazooie PAL",
+  "icon": "icon.png",
+  "launch": "launch.sh",
+  "description": "Banjo-Kazooie PAL (EN, FR, DE)"
+}

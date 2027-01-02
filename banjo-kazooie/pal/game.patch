@@ -1,0 +1,255 @@
+diff --git a/include/enums.h b/include/enums.h
+index a6c2e9da..6aac6b91 100644
+--- a/include/enums.h
++++ b/include/enums.h
+@@ -4782 +4782 @@ enum asset_e
+-    ASSET_A0B_DIALOG_BLUBBER_FIRST_MEET = 0xA0B,
++    ASSET_A0B_DIALOG_BLUBBER_FIRST_MEET = 0x90B,
+@@ -4815 +4815 @@ enum asset_e
+-    ASSET_A6F_DIALOG_RUBEE_MEET = 0xA6F,
++    ASSET_A6F_DIALOG_RUBEE_MEET = 0x92B,
+@@ -4842 +4842 @@ enum asset_e
+-    ASSET_AD3_DIALOG_MOTZAND_MEET = 0xAD3,
++    ASSET_AD3_DIALOG_MOTZAND_MEET = 0x945,
+@@ -4859 +4859 @@ enum asset_e
+-    ASSET_B37_DIALOG_CONGA_SAFE_UP_HERE = 0xB37,
++    ASSET_B37_DIALOG_CONGA_SAFE_UP_HERE = 0x955,
+@@ -4887 +4887 @@ enum asset_e
+-    ASSET_B9B_DIALOG_SNORKEL_MEET = 0xB9B,
++    ASSET_B9B_DIALOG_SNORKEL_MEET = 0x970,
+@@ -4897 +4897 @@ enum asset_e
+-    ASSET_BFF_DIALOG_BOGGY_MEET = 0xBFF,
++    ASSET_BFF_DIALOG_BOGGY_MEET = 0x979,
+@@ -4943 +4943 @@ enum asset_e
+-    ASSET_C63_DIALOG_MR_VILE_INTRO = 0xC63,
++    ASSET_C63_DIALOG_MR_VILE_INTRO = 0x9A6,
+@@ -4998 +4998 @@ enum asset_e
+-    ASSET_CC7_DIALOG_CATERPILLAR_COLLECT = 0xCC7,
++    ASSET_CC7_DIALOG_CATERPILLAR_COLLECT = 0x9DC,
+@@ -5033 +5033 @@ enum asset_e
+-    ASSET_D2B_DIALOG_CLANKER_MEET = 0xD2B,
++    ASSET_D2B_DIALOG_CLANKER_MEET = 0x9FE,
+@@ -5049 +5049 @@ enum asset_e
+-    ASSET_D8F_DIALOG_MUMBO_MEET = 0xD8F,
++    ASSET_D8F_DIALOG_MUMBO_MEET = 0xA0D,
+@@ -5071 +5071 @@ enum asset_e
+-    ASSET_DA5_DIALOG_WADINGBOOTS_MEET = 0xDA5,
++    ASSET_DA5_DIALOG_WADINGBOOTS_MEET = 0xA23,
+@@ -5123 +5123 @@ enum asset_e
+-    ASSET_E14_DIALOG_ATTACK_TUTORIAL_SUCCESSFUL_KILL = 0xE14,
++    ASSET_E14_DIALOG_ATTACK_TUTORIAL_SUCCESSFUL_KILL = 0xA56,
+@@ -5138 +5138 @@ enum asset_e
+-    ASSET_E24_DIALOG_UNKNOWN = 0xE24,
++    ASSET_E24_DIALOG_UNKNOWN = 0xA66,
+@@ -5141,2 +5141,2 @@ enum asset_e
+-    ASSET_E36_DIALOG_BOTTLES_NO_BONUS = 0xE36,
+-    ASSET_E37_DIALOG_BOTTLES_STOP_WASTING_TIME_AFTER_FURNACE_FUN = 0xE37, // Talk to bottles after beating furnace fun
++    ASSET_E36_DIALOG_BOTTLES_NO_BONUS = 0xA78,
++    ASSET_E37_DIALOG_BOTTLES_STOP_WASTING_TIME_AFTER_FURNACE_FUN = 0xA79, // Talk to bottles after beating furnace fun
+@@ -5146,3 +5146,3 @@ enum asset_e
+-    ASSET_F58_DIALOG_FIRST_PICTURE_INSTRUCTION = 0xF58,
+-    ASSET_F59_DIALOG_FIRST_PICTURE_FIRST_PIECE_ALREADY_OBTAINED = 0xF59,
+-    ASSET_F5A_DIALOG_FIRST_PICTURE_FIRST_PIECE_OBTAINED_AFTER = 0xF5A,
++    ASSET_F58_DIALOG_FIRST_PICTURE_INSTRUCTION = 0xABE,
++    ASSET_F59_DIALOG_FIRST_PICTURE_FIRST_PIECE_ALREADY_OBTAINED = 0xABF,
++    ASSET_F5A_DIALOG_FIRST_PICTURE_FIRST_PIECE_OBTAINED_AFTER = 0xAC0,
+@@ -5150 +5150 @@ enum asset_e
+-    ASSET_F5B_DIALOG_MUMBO_MAGIC_GET_WEAK_FULL = 0xF5b,
++    ASSET_F5B_DIALOG_MUMBO_MAGIC_GET_WEAK_FULL = 0xAC1,
+@@ -5155 +5155 @@ enum asset_e
+-    ASSET_F64_DIALOG_NOTEDOORS_LEARN = 0xF64,
++    ASSET_F64_DIALOG_NOTEDOORS_LEARN = 0xACA,
+@@ -5161 +5161 @@ enum asset_e
+-    ASSET_F6E_DIALOG_DIDNT_LEARN_ALL_MOVES_FROM_MM = 0xF6E,
++    ASSET_F6E_DIALOG_DIDNT_LEARN_ALL_MOVES_FROM_MM = 0xAD4,
+@@ -5163 +5163 @@ enum asset_e
+-    ASSET_F79_DIALOG_UNKNOWN = 0xF79,
++    ASSET_F79_DIALOG_UNKNOWN = 0xADF,
+@@ -5167 +5167 @@ enum asset_e
+-    ASSET_F7F_DIALOG_BOTTLES_MM_ENTRANCE_BEFORE_OPENING_BEFORE_PODIUM = 0xF7F,
++    ASSET_F7F_DIALOG_BOTTLES_MM_ENTRANCE_BEFORE_OPENING_BEFORE_PODIUM = 0xAE5,
+@@ -5170 +5170 @@ enum asset_e
+-    ASSET_FA8_EGG_CHEAT_ACTIVATION = 0xFA8,
++    ASSET_FA8_EGG_CHEAT_ACTIVATION = 0xB0E,
+@@ -5174,2 +5174,2 @@ enum asset_e
+-    ASSET_F7C_DIALOG_BOTTLES_REMOVE_PIECE_INSTRUCTIONS = 0xF7C,
+-    ASSET_F7D_DIALOG_BOTTLES_EXPLAINS_PLACE_ALL = 0xF7D,
++    ASSET_F7C_DIALOG_BOTTLES_REMOVE_PIECE_INSTRUCTIONS = 0xAE2,
++    ASSET_F7D_DIALOG_BOTTLES_EXPLAINS_PLACE_ALL = 0xAE3,
+@@ -5177 +5177 @@ enum asset_e
+-    ASSET_FAB_DIALOG_GRUNTY_DOOR_NEED_JIGGIES = 0xFAB,
++    ASSET_FAB_DIALOG_GRUNTY_DOOR_NEED_JIGGIES = 0xB11,
+@@ -5179 +5179 @@ enum asset_e
+-    ASSET_FAD_DIALOG_DINGPOT_MEET = 0xFAD,
++    ASSET_FAD_DIALOG_DINGPOT_MEET = 0xB13,
+@@ -5181,3 +5181,3 @@ enum asset_e
+-    ASSET_FBC_DIALOG_BOTTLES_OUT_OF_JIGGIES = 0xFBC,
+-    ASSET_FBD_DIALOG_GRUNTY_NOT_ENOUGH_NOTES = 0xFBD,
+-    ASSET_FBE_DIALOG_CHEATING_ERASE_SAVE_WARNING = 0xFBE,
++    ASSET_FBC_DIALOG_BOTTLES_OUT_OF_JIGGIES = 0xB22,
++    ASSET_FBD_DIALOG_GRUNTY_NOT_ENOUGH_NOTES = 0xB23,
++    ASSET_FBE_DIALOG_CHEATING_ERASE_SAVE_WARNING = 0xB24,
+@@ -5186 +5186 @@ enum asset_e
+-    ASSET_FC0_DIALOG_GRUNTY_DOOR_HAVE_JIGGIES = 0xFC0,
++    ASSET_FC0_DIALOG_GRUNTY_DOOR_HAVE_JIGGIES = 0xB26,
+@@ -5189 +5189 @@ enum asset_e
+-    ASSET_101F_DIALOG_FF_BK_TILE_DIALOG = 0x101F,
++    ASSET_101F_DIALOG_FF_BK_TILE_DIALOG = 0xB27,
+@@ -5197 +5197 @@ enum asset_e
+-    ASSET_1032_DIALOG_FF_FIRST_ANSWER_CORRECT = 0x1032,
++    ASSET_1032_DIALOG_FF_FIRST_ANSWER_CORRECT = 0xB3A,
+@@ -5210 +5210 @@ enum asset_e
+-    ASSET_1040_DIALOG_FURNACE_FUN_PICK_PRICE = 0x1040,
++    ASSET_1040_DIALOG_FURNACE_FUN_PICK_PRICE = 0xB48,
+@@ -5212 +5212 @@ enum asset_e
+-    ASSET_10A1_DIALOG_BRENTILDA_MEET = 0x10A1,
++    ASSET_10A1_DIALOG_BRENTILDA_MEET = 0xB67,
+@@ -5215,6 +5215,6 @@ enum asset_e
+-    ASSET_10E7_DIALOG_FINALBOSS_ENTERING_1 = 0x10E7,
+-    ASSET_10E8_DIALOG_FINALBOSS_ENTERING_2 = 0x10E8,
+-    ASSET_10E9_DIALOG_FINALBOSS_ENTERING_3 = 0x10E9,
+-    ASSET_10EA_DIALOG_FINALBOSS_ENTERING_4 = 0x10E9,
+-    ASSET_10EB_DIALOG_FINALBOSS_ENTERING_5 = 0x10E9,
+-    ASSET_10EC_DIALOG_FINALBOSS_ENTERING_6 = 0x10EC,
++    ASSET_10E7_DIALOG_FINALBOSS_ENTERING_1 = 0xB69,
++    ASSET_10E8_DIALOG_FINALBOSS_ENTERING_2 = 0xB6A,
++    ASSET_10E9_DIALOG_FINALBOSS_ENTERING_3 = 0xB6B,
++    ASSET_10EA_DIALOG_FINALBOSS_ENTERING_4 = 0xB6C,
++    ASSET_10EB_DIALOG_FINALBOSS_ENTERING_5 = 0xB6D,
++    ASSET_10EC_DIALOG_FINALBOSS_ENTERING_6 = 0xB6E,
+@@ -5222 +5222 @@ enum asset_e
+-    ASSET_10ED_DIALOG_FINALBOSS_PHASE_1_HIT_PLAYER_OPTION_1 = 0x10ED,
++    ASSET_10ED_DIALOG_FINALBOSS_PHASE_1_HIT_PLAYER_OPTION_1 = 0xB6F,
+@@ -5228 +5228 @@ enum asset_e
+-    ASSET_10F2_DIALOG_FINALBOSS_PHASE_1_OPTION_1 = 0x10F2,
++    ASSET_10F2_DIALOG_FINALBOSS_PHASE_1_OPTION_1 = 0xB74,
+@@ -5234 +5234 @@ enum asset_e
+-    ASSET_110B_DIALOG_FINALBOSS_PHASE_2_OPTION_1 = 0x110B,
++    ASSET_110B_DIALOG_FINALBOSS_PHASE_2_OPTION_1 = 0xB8D,
+@@ -5240 +5240 @@ enum asset_e
+-    ASSET_111D_DIALOG_FINALBOSS_PHASE_2_HIT_PLAYER_OPTION_1 = 0x111D,
++    ASSET_111D_DIALOG_FINALBOSS_PHASE_2_HIT_PLAYER_OPTION_1 = 0xB9F,
+@@ -5246 +5246 @@ enum asset_e
+-    ASSET_1122_DIALOG_FINALBOSS_PHASE_3_OPTION_1 = 0x1122,
++    ASSET_1122_DIALOG_FINALBOSS_PHASE_3_OPTION_1 = 0xBA4,
+@@ -5252 +5252 @@ enum asset_e
+-    ASSET_113B_DIALOG_FINALBOSS_PHASE_4_OPTION_1 = 0x113B,
++    ASSET_113B_DIALOG_FINALBOSS_PHASE_4_OPTION_1 = 0xBBD,
+@@ -5258 +5258 @@ enum asset_e
+-    ASSET_1154_DIALOG_FINALBOSS_PHASE_5_OPTION_1 = 0x1154,
++    ASSET_1154_DIALOG_FINALBOSS_PHASE_5_OPTION_1 = 0xBD6,
+@@ -5264 +5264 @@ enum asset_e
+-    ASSET_1213_FF_QUIZ_QUESTION = 0x1213,
++    ASSET_1213_FF_QUIZ_QUESTION = 0xC01,
+@@ -5365 +5365 @@ enum asset_e
+-    ASSET_12DB_FF_PICTURE_QUESTION = 0x12DB,
++    ASSET_12DB_FF_PICTURE_QUESTION = 0xC65,
+@@ -5385 +5385 @@ enum asset_e
+-    ASSET_13A3_FF_SOUND_QUESTION = 0x13A3,
++    ASSET_13A3_FF_SOUND_QUESTION = 0xC78,
+@@ -5437 +5437 @@ enum asset_e
+-    ASSET_1407_FF_GRUNTY_QUESTION = 0x1407,
++    ASSET_1407_FF_GRUNTY_QUESTION = 0xCAB,
+@@ -5468 +5468 @@ enum asset_e
+-    ASSET_146B_MODEL_TTC_TREASURE_TROVE_COVE_OPA = 0x146B,
++    ASSET_146B_MODEL_TTC_TREASURE_TROVE_COVE_OPA = 0xCC9,
+@@ -5481 +5481 @@ enum asset_e
+-    ASSET_1478_MODEL_GV_SANDYBUTTS_MAZE_OPA = 0x1478,
++    ASSET_1478_MODEL_GV_SANDYBUTTS_MAZE_OPA = 0xCD6,
+@@ -5518 +5518 @@ enum asset_e
+-    ASSET_149D_MODEL_CS_START_NINTENDO_OPA = 0x149D,
++    ASSET_149D_MODEL_CS_START_NINTENDO_OPA = 0xCFB,
+@@ -5529 +5529 @@ enum asset_e
+-    ASSET_14A8_MODEL_GL_GV_LOBBY_XLU = 0x14A8,
++    ASSET_14A8_MODEL_GL_GV_LOBBY_XLU = 0xD06,
+@@ -5537 +5537 @@ enum asset_e
+-    ASSET_14B0_MODEL_RBB_RUSTY_BUCKET_BAY_OPA = 0x14B0,
++    ASSET_14B0_MODEL_RBB_RUSTY_BUCKET_BAY_OPA = 0xD0E,
+@@ -5595 +5595 @@ enum asset_e
+-    ASSET_14ED_MODEL_CC_CLANKERS_CAVERN_OPA = 0x14ED,
++    ASSET_14ED_MODEL_CC_CLANKERS_CAVERN_OPA = 0xD4B,
+diff --git a/src/core2/ch/gameSelect.c b/src/core2/ch/gameSelect.c
+index e2e2969e..b7fb0eb5 100644
+--- a/src/core2/ch/gameSelect.c
++++ b/src/core2/ch/gameSelect.c
+@@ -39,3 +39,3 @@ f32 INITIAL_CAMERA_POSITIONS[3][3] = {
+-u8 *CONTROL_STICK_INSTRUCTIONS = "USE THE CONTROL STICK TO SELECT A GAME.";
+-u8 *ERASE_INSTRUCTIONS = "PRESS A TO PLAY THE GAME OR Z TO ERASE IT!";
+-u8 *ERASE_CONFIRMATION = "ARE YOU SURE? PRESS A TO CONFIRM, OR B TO CANCEL";
++static u8 *CONTROL_STICK_INSTRUCTIONS[] = {"USE THE CONTROL STICK TO SELECT A GAME.", "UTILISE LE STICK POUR CHOISIR UNE PARTIE.", "WAEHLE MIT DEM STICK EIN SPIEL."};
++static u8 *ERASE_INSTRUCTIONS[] = {"PRESS A TO PLAY THE GAME OR Z TO ERASE IT!", "A POUR JOUER OU Z POUR EFFACER.", "A ZUM SPIELEN, Z ZUM LOESCHEN."};
++static u8 *ERASE_CONFIRMATION[] = {"ARE YOU SURE? PRESS A TO CONFIRM, OR B TO CANCEL", "EFFACER? A POUR OUI, B POUR NON.", "LOESCHEN? A FUER JA, B FUER NEIN."};
+@@ -521 +521 @@ void gameSelect_update(Actor *this) {
+-                        func_803183A4(chGameSelectTopZoombox, (&ERASE_CONFIRMATION)[code94620_func_8031B5B0()]);
++                        func_803183A4(chGameSelectTopZoombox, ERASE_CONFIRMATION[code94620_func_8031B5B0()]);
+@@ -662,2 +662,2 @@ void gameSelect_initAndUpdate(Actor * this){
+-    selectInstructions.controlInstruction = (&CONTROL_STICK_INSTRUCTIONS)[i];
+-    selectInstructions.eraseInstruction = (&ERASE_INSTRUCTIONS)[i];
++    selectInstructions.controlInstruction = CONTROL_STICK_INSTRUCTIONS[i];
++    selectInstructions.eraseInstruction = ERASE_INSTRUCTIONS[i];
+diff --git a/src/core2/ch/mumboshandwithpicture.c b/src/core2/ch/mumboshandwithpicture.c
+index b25dd03d..86840ed0 100644
+--- a/src/core2/ch/mumboshandwithpicture.c
++++ b/src/core2/ch/mumboshandwithpicture.c
+@@ -108 +108 @@ void chMumbosHandWithPicture_update(Actor *this) {
+-                text_id = level_id_2 + 0xE39; // 0xE3B
++                text_id = level_id_2 + 0xA7B; // 0xE3B
+@@ -112 +112 @@ void chMumbosHandWithPicture_update(Actor *this) {
+-                text_id = level_id_2 + 0xE3B; // 0xE40
++                text_id = level_id_2 + 0xA7D; // 0xE40
+@@ -117 +117 @@ void chMumbosHandWithPicture_update(Actor *this) {
+-                text_id = level_id_2 + 0xE3D; // 0xE44
++                text_id = level_id_2 + 0xA7F; // 0xE44
+diff --git a/src/core2/code_5C870.c b/src/core2/code_5C870.c
+index 9475d843..003faab0 100644
+--- a/src/core2/code_5C870.c
++++ b/src/core2/code_5C870.c
+@@ -554,0 +555,7 @@ void game_init(enum map_e map_id){
++    {
++        const char *lang = getenv("BK_LANGUAGE");
++        if (lang && lang[0] >= '0' && lang[0] <= '2' && !lang[1]) {
++            func_8031B5C4(lang[0] - '0');
++            printf("[pal] language %c\n", lang[0]);
++        }
++    }
+diff --git a/src/core2/code_5DBC0.c b/src/core2/code_5DBC0.c
+index 50637e4c..60e12346 100644
+--- a/src/core2/code_5DBC0.c
++++ b/src/core2/code_5DBC0.c
+@@ -152 +152 @@ s32 func_802E4E54(u8 font_id) {
+-        D_8037E900->unk4[sp24].font_bin = (BKSprite *)assetcache_get(font_id + 0x6E9);
++        D_8037E900->unk4[sp24].font_bin = (BKSprite *)assetcache_get(font_id + SPRITE_DIALOG_FONT_ALPHAMASK);
+diff --git a/src/core2/code_94620.c b/src/core2/code_94620.c
+index 7acc55d4..6252bb67 100644
+--- a/src/core2/code_94620.c
++++ b/src/core2/code_94620.c
+@@ -53,0 +54,15 @@ char *dialogBin_get(enum asset_e text_id) {
++    /* Remaining numeric dialog references in the US source, including the
++       board game, Brentilda, the final battle and the credits. */
++    if (text_id >= 0xDF3 && text_id <= 0xE3E)
++        text_id = text_id - 0xDF3 + 0xA35;
++    else if (text_id >= 0xF57 && text_id <= 0xFC0)
++        text_id = text_id - 0xF57 + 0xABD;
++    else if (text_id >= 0x101F && text_id <= 0x1040)
++        text_id = text_id - 0x101F + 0xB27;
++    else if (text_id >= 0x1083 && text_id <= 0x10A2)
++        text_id = text_id - 0x1083 + 0xB49;
++    else if (text_id >= 0x10E7 && text_id <= 0x1162)
++        text_id = text_id - 0x10E7 + 0xB69;
++    else if (text_id >= 0x11AF && text_id <= 0x11CA)
++        text_id = text_id - 0x11AF + 0xBE5;
++
+diff --git a/src/core2/demo.c b/src/core2/demo.c
+index 2f7ccd5e..a078da50 100644
+--- a/src/core2/demo.c
++++ b/src/core2/demo.c
+@@ -94 +94 @@ void demo_load(enum map_e map, s32 demo_id){
+-    D_803860D4 = assetcache_get(0x504 + map_getLevel(map) + demo_id*0xD);
++    D_803860D4 = assetcache_get(0x404 + map_getLevel(map) + demo_id*0xD);
+diff --git a/src/core2/gc/dialog.c b/src/core2/gc/dialog.c
+index 0825c092..6eeec21d 100644
+--- a/src/core2/gc/dialog.c
++++ b/src/core2/gc/dialog.c
+@@ -920 +920 @@ int func_803110F8(s32 next_state, s32 arg1, s32 arg2, s32 arg3, void (*arg4)(Act
+-    gcdialog_showDialogConditional(next_state + 0xe57, 0x84, NULL, NULL, NULL, NULL, arg4);
++    gcdialog_showDialogConditional(next_state + 0xA81, 0x84, NULL, NULL, NULL, NULL, arg4);

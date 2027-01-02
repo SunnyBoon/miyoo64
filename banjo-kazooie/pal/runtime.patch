@@ -1,0 +1,164 @@
+--- a/Makefile.handheld
++++ b/Makefile.handheld
+@@ -1 +1 @@
+-# Banjo-Kazooie (USA 1.0) -> Miyoo Mini build, from a tree made by tools/setup.sh (the decomp at the pinned
++# Banjo-Kazooie (Europe PAL) -> Miyoo Mini build, from a tree made by tools/setup.sh (the decomp at the pinned
+@@ -85,2 +85,2 @@
+-# The decomp's US 1.0 defines (Makefile CFLAGS/CPPFLAGS), the anti-tamper checks off (they checksum N64 code).
+-GAME_DEFS := -D_FINALROM -DF3DEX_GBI -DVERSION=0 -DNDEBUG -DBUILD_VERSION=VERSION_I -DBKDIFFS -DN_MICRO \
++# The decomp's PAL defines (Makefile CFLAGS/CPPFLAGS), the anti-tamper checks off (they checksum N64 code).
++GAME_DEFS := -D_FINALROM -DF3DEX_GBI -DVERSION=1 -DNDEBUG -DBUILD_VERSION=VERSION_I -DBKDIFFS -DN_MICRO \
+@@ -126 +126 @@
+-	  "$$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n')" "$(HH_VERSION)" "$(HH_RELEASE)" > $@
++	  "$$(cat $(O_FILES) | sha256sum | cut -c1-8)" "$(HH_VERSION)" "$(HH_RELEASE)" > $@
+--- a/hh_assets.c
++++ b/hh_assets.c
+@@ -373 +373 @@
+-        if (id >= 0x9A3 && id <= 0xA0A) {
++        if (id >= 0x8A3 && id <= 0x90A) {
+--- a/hh_bk.c
++++ b/hh_bk.c
+@@ -3 +3 @@
+- * - The fixed-address buffers (the decomp's manual_syms.us.v10.txt) at their N64 addresses, inside the 4 MB of N64
++ * - The fixed-address buffers (the decomp's manual_syms.pal.txt) at their N64 addresses, inside the 4 MB of N64
+@@ -6 +6 @@
+- * - The ROM layout symbols (decompressed.us.v10.yaml): assets and sound banks are read from the player's ROM at their
++ * - The ROM layout symbols (decompressed.pal.yaml): assets and sound banks are read from the player's ROM at their
+@@ -24 +24 @@
+-        ".globl D_8023DA00\n.set D_8023DA00, 0x8023DA00\n"
++        ".globl D_8023DA00\n.set D_8023DA00, 0x8023E600\n"
+@@ -28 +28 @@
+-        /* cartridge offsets (US 1.0) */
++        /* cartridge offsets (PAL) */
+@@ -33,6 +33,6 @@
+-        ".globl soundfont1ctl_ROM_START\n.set soundfont1ctl_ROM_START, 0xD846C0\n"
+-        ".globl soundfont1ctl_ROM_END\n.set soundfont1ctl_ROM_END, 0xD954B0\n"
+-        ".globl soundfont1tbl_ROM_START\n.set soundfont1tbl_ROM_START, 0xD954B0\n"
+-        ".globl soundfont2ctl_ROM_START\n.set soundfont2ctl_ROM_START, 0xEA3EB0\n"
+-        ".globl soundfont2ctl_ROM_END\n.set soundfont2ctl_ROM_END, 0xEADE60\n"
+-        ".globl soundfont2tbl_ROM_START\n.set soundfont2tbl_ROM_START, 0xEADE60\n");
++        ".globl soundfont1ctl_ROM_START\n.set soundfont1ctl_ROM_START, 0xDA8DF0\n"
++        ".globl soundfont1ctl_ROM_END\n.set soundfont1ctl_ROM_END, 0xDB9BE0\n"
++        ".globl soundfont1tbl_ROM_START\n.set soundfont1tbl_ROM_START, 0xDB9BE0\n"
++        ".globl soundfont2ctl_ROM_START\n.set soundfont2ctl_ROM_START, 0xEC85E0\n"
++        ".globl soundfont2ctl_ROM_END\n.set soundfont2ctl_ROM_END, 0xED2590\n"
++        ".globl soundfont2tbl_ROM_START\n.set soundfont2tbl_ROM_START, 0xED2590\n");
+@@ -71 +71 @@
+-s32 osViClock = 48681812; /* VI_NTSC_CLOCK; code_1D00.c sets it for PAL/MPAL */
++s32 osViClock = 49656530; /* VI_PAL_CLOCK; code_1D00.c sets it for PAL/MPAL */
+@@ -227 +227 @@
+-    u32 *b = (u32 *)0x8002D500u, *last = (u32 *)0x8023DA00u;
++    u32 *b = (u32 *)0x8002D500u, *last = (u32 *)0x8023E600u;
+@@ -258,0 +259,4 @@
++
++/* gameSelect.c calls the US symbol. The PAL overlay owns the language prompt. */
++extern u8 func_8038B6C8_pal(void);
++int func_8038AAB0(void) { return func_8038B6C8_pal(); }
+--- a/hh_boot.c
++++ b/hh_boot.c
+@@ -124,2 +124,2 @@
+-    if (memcmp(hh_rom + 0x20, "Banjo-Kazooie", 13) != 0 || hh_rom[0x3E] != 'E' || hh_rom[0x3F] != 0) {
+-        fprintf(stderr, "FATAL: %s is not Banjo-Kazooie (USA 1.0)\n", path);
++    if (memcmp(hh_rom + 0x20, "Banjo-Kazooie", 13) != 0 || hh_rom[0x3E] != 'P' || hh_rom[0x3F] != 0) {
++        fprintf(stderr, "FATAL: %s is not Banjo-Kazooie (Europe PAL)\n", path);
+--- a/hh_card.c
++++ b/hh_card.c
+@@ -26 +26 @@
+- * folders, then the card two folders deep) looks for a Banjo-Kazooie (USA 1.0) dump (.z64/.n64/.v64, any
++ * folders, then the card two folders deep) looks for a Banjo-Kazooie (Europe PAL) dump (.z64/.n64/.v64, any
+@@ -62 +62 @@
+-#define HH_LOCAL_FIX "Use the USA ROM as rom.z64."
++#define HH_LOCAL_FIX "Use the PAL ROM as rom.z64."
+@@ -68 +68 @@
+-#define HH_LOCAL_FIX "Use the USA ROM as rom.z64."
++#define HH_LOCAL_FIX "Use the PAL ROM as rom.z64."
+@@ -70 +70 @@
+-static const char kRomSha1[] = "1fe1632098865f639e22c11b9a81ee8f29c75d7a"; /* banjo-kazooie baserom.us.v10.z64 */
++static const char kRomSha1[] = "bb359a75941df74bf7290212c89fbc6e2c5601fe"; /* banjo-kazooie baserom.pal.z64 */
+@@ -276 +276 @@
+-/* The dump this port needs (an N64 header in any byte order, Banjo-Kazooie's title, 12 MB, the USA
++/* The dump this port needs (an N64 header in any byte order, Banjo-Kazooie's title, 16 MB, the PAL
+@@ -312 +312 @@
+-        *say = "It is the USA 1.1 version (this needs 1.0).";
++        *say = "It is the USA 1.1 version (this needs PAL).";
+@@ -316,2 +316,2 @@
+-    if (hdr[0x3E] != 'E') { /* the cart's country code: E USA, P Europe, J Japan */
+-        printf("[card] %s: a Banjo-Kazooie ROM, but not the USA one this port is built for (country code '%c')\n",
++    if (hdr[0x3E] != 'P') { /* the cart's country code: E USA, P Europe, J Japan */
++        printf("[card] %s: a Banjo-Kazooie ROM, but not the European one this port is built for (country code '%c')\n",
+@@ -319,3 +319,3 @@
+-        *why = "not the Banjo-Kazooie (USA 1.0) dump";
+-        *say = hdr[0x3E] == 'P' ? "It is the European (PAL) version." :
+-               hdr[0x3E] == 'J' ? "It is the Japanese version." : "It is not the USA version.";
++        *why = "not the Banjo-Kazooie (Europe PAL) dump";
++        *say = hdr[0x3E] == 'E' ? "It is the US version." :
++               hdr[0x3E] == 'J' ? "It is the Japanese version." : "It is not the PAL version.";
+@@ -353,2 +353,2 @@
+-        printf("[card] %s: a Banjo-Kazooie ROM, but not the USA one this port is built for (SHA-1 %s)\n", path, hex);
+-        *why = "not the Banjo-Kazooie (USA 1.0) dump";
++        printf("[card] %s: a Banjo-Kazooie ROM, but not the European one this port is built for (SHA-1 %s)\n", path, hex);
++        *why = "not the Banjo-Kazooie (Europe PAL) dump";
+@@ -427 +427 @@
+-    printf("[card] %s: Banjo-Kazooie (USA 1.0) verified, saved as %s\n", path, out);
++    printf("[card] %s: Banjo-Kazooie (Europe PAL) verified, saved as %s\n", path, out);
+@@ -547,2 +546,0 @@
+-    if (getenv("BK_ROM") != NULL)
+-        return getenv("BK_ROM");
+@@ -563 +561,3 @@
+-    if (!sRebuild && stat(rom, &st) == 0 && (u32)st.st_size == HH_ROM_SIZE) {
++    char cache_sha[41];
++    if (!sRebuild && stat(rom, &st) == 0 && st.st_size == HH_ROM_SIZE &&
++        mrf_sha1_file(rom, MRF_Z64, cache_sha, NULL, NULL) && !strcmp(cache_sha, kRomSha1)) {
+@@ -568 +568 @@
+-    printf("[card] first start: looking for your Banjo-Kazooie (USA 1.0) ROM on the card\n");
++    printf("[card] first start: looking for your Banjo-Kazooie (Europe PAL) ROM on the card\n");
+@@ -582 +582 @@
+-                              "Copy your USA ROM to the SD card.");
++                              "Copy your PAL ROM to the SD card.");
+@@ -590 +590 @@
+-        printf("FATAL: no Banjo-Kazooie (USA 1.0) ROM found. Copy your dump (.z64, .n64 or .v64) to the\n"
++        printf("FATAL: no Banjo-Kazooie (Europe PAL) ROM found. Copy your dump (.z64, .n64 or .v64) to the\n"
+@@ -594 +594 @@
+-                              "This port needs Banjo-Kazooie (USA 1.0).");
++                              "This port needs Banjo-Kazooie (Europe PAL).");
+@@ -597 +597 @@
+-        hh_romscreen_fail(NULL, "No Banjo-Kazooie ROM found.", "Copy your USA ROM (.z64/.v64/.n64)",
++        hh_romscreen_fail(NULL, "No Banjo-Kazooie ROM found.", "Copy your PAL ROM (.z64/.v64/.n64)",
+--- a/hh_hw.c
++++ b/hh_hw.c
+@@ -23 +23 @@
+-s32 osTvType = OS_TV_NTSC;
++s32 osTvType = OS_TV_PAL;
+@@ -511 +511 @@
+-#define HH_VI_NTSC_CLOCK 48681812u
++#define HH_VI_PAL_CLOCK 49656530u
+@@ -538 +538 @@
+-    return (u64)(len / 4) * g_ai_dacrate * HH_COUNT_HZ / HH_VI_NTSC_CLOCK;
++    return (u64)(len / 4) * g_ai_dacrate * HH_COUNT_HZ / HH_VI_PAL_CLOCK;
+@@ -556 +556 @@
+-    f32 f = HH_VI_NTSC_CLOCK / (f32)frequency + .5f;
++    f32 f = HH_VI_PAL_CLOCK / (f32)frequency + .5f;
+@@ -561 +561 @@
+-    return HH_VI_NTSC_CLOCK / (s32)dacRate;
++    return HH_VI_PAL_CLOCK / (s32)dacRate;
+@@ -570 +570 @@
+-    played = (now - g_ai[0].start) * HH_VI_NTSC_CLOCK / ((u64)g_ai_dacrate * HH_COUNT_HZ) * 4;
++    played = (now - g_ai[0].start) * HH_VI_PAL_CLOCK / ((u64)g_ai_dacrate * HH_COUNT_HZ) * 4;
+@@ -599 +599 @@
+-    hh_plat_audio_out(buf, len, HH_VI_NTSC_CLOCK / g_ai_dacrate);
++    hh_plat_audio_out(buf, len, HH_VI_PAL_CLOCK / g_ai_dacrate);
+--- a/hh_os.h
++++ b/hh_os.h
+@@ -10 +10 @@
+-#define HH_VI_COUNTS 781250u     /* one 60 Hz retrace in osGetCount() units */
++#define HH_VI_COUNTS 937500u     /* one 50 Hz retrace in osGetCount() units */
+--- a/hh_plat.c
++++ b/hh_plat.c
+@@ -139 +139 @@
+-    if (vicount % 60 == 0 && (getenv("BK_LOGVERBOSE") != NULL || getenv("BK_BENCH_CHILD") != NULL)) /* per-second chatter: Bench, or BK_LOGVERBOSE=1 (debug.cfg logverbose=1) */
++    if (vicount % 50 == 0 && (getenv("BK_LOGVERBOSE") != NULL || getenv("BK_BENCH_CHILD") != NULL)) /* per-second chatter: Bench, or BK_LOGVERBOSE=1 (debug.cfg logverbose=1) */
+--- a/include/hh_game.h
++++ b/include/hh_game.h
+@@ -8 +8 @@
+-#define HH_SS_MAGIC  0x424B5353u      /* 'BKSS': save-state header magic */
++#define HH_SS_MAGIC  0x424B5053u      /* 'BKPS': save-state header magic */

@@ -20,3 +20,11 @@
 *.zip
 *.log
 __pycache__/
+
+!pal/
+!pal/*.py
+!pal/*.sh
+!pal/*.patch
+!pal/*.md
+!pal/*.c
+!pal/config.json
