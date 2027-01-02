@@ -1,0 +1,227 @@
+--- a/Makefile.common
++++ b/Makefile.common
+@@ -88 +88 @@
+-	  "$$(od -An -N4 -tx1 /dev/urandom | tr -d ' \n' | sed 's/^./8/')" "$(HH_VERSION)" "$(HH_RELEASE)" > $@
++	  "$$(cat $(REC_O) $(PORT_O) | sha256sum | cut -c1-8 | sed 's/^./8/')" "$(HH_VERSION)" "$(HH_RELEASE)" > $@
+--- a/gfx/hh_even.h
++++ b/gfx/hh_even.h
+@@ -84 +84 @@
+-    const uint64_t now = hh_host_ns(), next = hh_vi_host_ns(hh_vicount + 1), r = 1000000000u / 60u;
++    const uint64_t now = hh_host_ns(), next = hh_vi_host_ns(hh_vicount + 1), r = 1000000000u / 50u;
+--- a/hh_boot.c
++++ b/hh_boot.c
+@@ -107 +107 @@
+- * at 0x80000300 (TV type NTSC, ROM base, cold reset, 4 MB). */
++ * at 0x80000300 (TV type PAL, ROM base, cold reset, 4 MB). */
+@@ -113 +113 @@
+-    hh_wr32(0x80000300u, 1);           /* osTvType: NTSC */
++    hh_wr32(0x80000300u, 0);           /* osTvType: PAL */
+@@ -164,2 +164,2 @@
+-    if (memcmp(hh_rom + 0x20, "POKEMON STADIUM ", 16) != 0 || hh_rom[0x3E] != 'E' || hh_rom[0x3F] != 0) {
+-        fprintf(stderr, "FATAL: %s is not Pokemon Stadium (USA) 1.0 (the later revisions do not work)\n", path);
++    if (n != 0x2000000u || memcmp(hh_rom+59, "NPO", 3) || hh_rom[62] != PKS_REGION || hh_rom[0x3F] != 0) {
++        fprintf(stderr, "FATAL: %s is not the selected PAL edition\n", path);
+--- a/hh_frag.c
++++ b/hh_frag.c
+@@ -20 +20 @@
+-#define FRAG_TABLE 0x800A58F0u /* gFragments: { address, size } by number */
++#define FRAG_TABLE (PKS_REGION == 'D' ? 0x800A5F70u : 0x800A6090u) /* gFragments: { address, size } by number */
+--- a/hh_hw.c
++++ b/hh_hw.c
+@@ -24 +24 @@
+-s32 osTvType = OS_TV_NTSC;
++s32 osTvType = OS_TV_PAL;
+@@ -584 +584 @@
+-#define HH_VI_NTSC_CLOCK 48681812u
++#define HH_VI_PAL_CLOCK 49656530u
+@@ -611 +611 @@
+-    return (u64)(len / 4) * g_ai_dacrate * HH_COUNT_HZ / HH_VI_NTSC_CLOCK;
++    return (u64)(len / 4) * g_ai_dacrate * HH_COUNT_HZ / HH_VI_PAL_CLOCK;
+@@ -629 +629 @@
+-    f32 f = HH_VI_NTSC_CLOCK / (f32)frequency + .5f;
++    f32 f = HH_VI_PAL_CLOCK / (f32)frequency + .5f;
+@@ -634 +634 @@
+-    return HH_VI_NTSC_CLOCK / (s32)dacRate;
++    return HH_VI_PAL_CLOCK / (s32)dacRate;
+@@ -643 +643 @@
+-    played = (now - g_ai[0].start) * HH_VI_NTSC_CLOCK / ((u64)g_ai_dacrate * HH_COUNT_HZ) * 4;
++    played = (now - g_ai[0].start) * HH_VI_PAL_CLOCK / ((u64)g_ai_dacrate * HH_COUNT_HZ) * 4;
+@@ -678 +678 @@
+-        hh_plat_audio_out(out, n * 4, HH_VI_NTSC_CLOCK / g_ai_dacrate);
++        hh_plat_audio_out(out, n * 4, HH_VI_PAL_CLOCK / g_ai_dacrate);
+--- a/hh_input.c
++++ b/hh_input.c
+@@ -0,0 +1 @@
++#include "menu.h"
+@@ -91,8 +92,8 @@
+-    { MR_A, MB_A, 0, 0, "OK, BATTLE" },
+-    { MR_B, MB_B, 0, 0, "BACK, POKEMON" },
+-    { MR_L, MB_L1, 0, 0, "CANCEL" },
+-    { MR_R, MB_R1, 0, 0, "CHECK (HOLD)" },
+-    { MR_CDOWN, MB_Y, 0, 0, "MOVE, POKEMON" },
+-    { MR_CUP, MB_X, 0, 0, "MOVE, POKEMON" },
+-    { MR_CLEFT, MB_L2, 0, 0, "MOVE, POKEMON" },
+-    { MR_CRIGHT, MB_R2, 0, 0, "MOVE, POKEMON" },
++    { MR_A, MB_A, 0, 0, PKS_COL("", "OK, KAMPF", "OK, COMBAT", "OK, COMBATE", "OK, LOTTA") },
++    { MR_B, MB_B, 0, 0, PKS_COL("", "ZURÜCK, POKÉMON", "RETOUR, POKÉMON", "VOLVER, POKÉMON", "INDIETRO, POKÉMON") },
++    { MR_L, MB_L1, 0, 0, PKS_COL("", "ABBRECHEN", "ANNULER", "CANCELAR", "ANNULLA") },
++    { MR_R, MB_R1, 0, 0, PKS_COL("", "PRÜFEN (HALTEN)", "VÉRIFIER (MAINTENIR)", "VER (MANTENER)", "VEDI (TIENI)") },
++    { MR_CDOWN, MB_Y, 0, 0, PKS_COL("", "ATTACKE, POKÉMON", "CAPACITÉ, POKÉMON", "ATAQUE, POKÉMON", "MOSSA, POKÉMON") },
++    { MR_CUP, MB_X, 0, 0, PKS_COL("", "ATTACKE, POKÉMON", "CAPACITÉ, POKÉMON", "ATAQUE, POKÉMON", "MOSSA, POKÉMON") },
++    { MR_CLEFT, MB_L2, 0, 0, PKS_COL("", "ATTACKE, POKÉMON", "CAPACITÉ, POKÉMON", "ATAQUE, POKÉMON", "MOSSA, POKÉMON") },
++    { MR_CRIGHT, MB_R2, 0, 0, PKS_COL("", "ATTACKE, POKÉMON", "CAPACITÉ, POKÉMON", "ATAQUE, POKÉMON", "MOSSA, POKÉMON") },
+@@ -100,2 +101,2 @@
+-    { MR_START, MB_START, 0, 0, "START, RUN" },
+-    { MR_STICK, MB_DPAD, 0, 0, "MENUS, MINI-GAMES" },
++    { MR_START, MB_START, 0, 0, PKS_COL("", "START, FLUCHT", "START, FUITE", "START, HUIR", "START, FUGA") },
++    { MR_STICK, MB_DPAD, 0, 0, PKS_COL("", "MENÜS, MINISPIELE", "MENUS, MINI-JEUX", "MENÚS, MINIJUEGOS", "MENU, MINIGIOCHI") },
+--- a/hh_os.c
++++ b/hh_os.c
+@@ -505 +505 @@
+-        g_dp_grace = (u64)(ms > 0 ? ms : 0) * (HH_VI_COUNTS * 60u / 1000u);
++        g_dp_grace = (u64)(ms > 0 ? ms : 0) * (HH_VI_COUNTS * 50u / 1000u);
+--- a/hh_os.h
++++ b/hh_os.h
+@@ -10 +10 @@
+-#define HH_VI_COUNTS 781250u     /* one 60 Hz retrace in osGetCount() units */
++#define HH_VI_COUNTS 937500u     /* one 50 Hz retrace in osGetCount() units */
+--- a/hh_pks.c
++++ b/hh_pks.c
+@@ -643 +643 @@
+-    const int idle = hh_rd32(0x80084740u) == 0 || (int32_t)hh_rd32(0x800846CCu) > 0;
++    const int idle = hh_rd32((PKS_REGION == 'D' ? 0x80084DC0u : 0x80084EE0u)) == 0 || (int32_t)hh_rd32((PKS_REGION == 'D' ? 0x80084D4Cu : 0x80084E6Cu)) > 0;
+@@ -684 +684 @@
+-    *period_us = 33333; *since_us = -1;
++    *period_us = 40000; *since_us = -1;
+--- a/hh_plat.c
++++ b/hh_plat.c
+@@ -168 +168 @@
+-    if (vicount % 60 == 0 && (getenv(HH_ENV("LOGVERBOSE")) != NULL || getenv(HH_ENV("BENCH_CHILD")) != NULL)) /* per-second chatter: Bench, or BK_LOGVERBOSE=1 (debug.cfg logverbose=1) */
++    if (vicount % 50 == 0 && (getenv(HH_ENV("LOGVERBOSE")) != NULL || getenv(HH_ENV("BENCH_CHILD")) != NULL)) /* per-second chatter: Bench, or BK_LOGVERBOSE=1 (debug.cfg logverbose=1) */
+--- a/kit/platform/miyoo_menu.c
++++ b/kit/platform/miyoo_menu.c
+@@ -0,0 +1 @@
++#include "menu.h"
+@@ -47 +48 @@
+-static const char *ITEM[I_COUNT] = { "RESUME", "SAVE STATE", "LOAD STATE", "CONTROLS", "EXIT GAME" };
++static const char *ITEM[I_COUNT] = { TR(RESUME), TR(SAVE), TR(LOAD), TR(CONTROLS), TR(EXIT) };
+@@ -74,4 +75,3 @@
+-    for (; *t; t++, x += 8 * k) {
+-        const unsigned ch = (unsigned char)*t;
+-        if (ch < 0x20 || ch > 0x7E) continue;
+-        const uint8_t *g = kMiyooFont[ch - 0x20];
++    for (; *t; x += 8 * k) {
++        uint8_t g[8];
++        miyoo_glyph(miyoo_utf8_next(&t), g);
+@@ -95 +95 @@
+-static int text_w(const char *t, int k) { return (int)strlen(t) * 8 * k; }
++static int text_w(const char *t, int k) { return miyoo_utf8_width(t, k); }
+@@ -152,2 +152,2 @@
+-    if (item == I_LOAD && sAutoSel && AUTO_AVAILABLE()) snprintf(buf, n, "<  AUTO SAVE  >");
+-    else snprintf(buf, n, "<   SLOT %d   >", sSlot);
++    if (item == I_LOAD && sAutoSel && AUTO_AVAILABLE()) snprintf(buf, n, PKS_AUTO);
++    else snprintf(buf, n, PKS_SLOT, sSlot);
+@@ -158 +158 @@
+-    const int pw = 420, ph = 374, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2; /* centred (640x480 or the panel) */
++    const int pw = 580, ph = 374, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2; /* centred (640x480 or the panel) */
+@@ -173 +173 @@
+-        text_centered(sDraw, info_y + 14, 2, confirm ? "ARE YOU SURE? (A)" : (au || savestate_slot_valid(sSlot)) ? "USED" : "FREE",
++        text_centered(sDraw, info_y + 14, 2, confirm ? TR(SURE) : (au || savestate_slot_valid(sSlot)) ? TR(USED) : TR(FREE),
+@@ -176 +176 @@
+-        text_centered(sDraw, info_y, 2, "ARE YOU SURE? (A)", C_SEL);
++        text_centered(sDraw, info_y, 2, TR(SURE), C_SEL);
+@@ -178 +178 @@
+-        text_centered(sDraw, info_y, 2, "A: SELECT   B/MENU: BACK", C_DIM);
++        text_centered(sDraw, info_y, 2, TR(ACCEPT) "  " TR(BACK), C_DIM);
+@@ -235 +235 @@
+-/* EXIT GAME and a power-off (savestate.c): "SAVING..." over the dimmed game, on the screen before the write begins. A
++/* EXIT GAME and a power-off (savestate.c): TR(SAVING) over the dimmed game, on the screen before the write begins. A
+@@ -240 +240 @@
+-    const int pw = 360, ph = 130, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2;
++    const int pw = 440, ph = 130, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2;
+@@ -242,2 +242,2 @@
+-    text_centered(sDraw, py + 48, 4, "SAVING...", C_TEXT);
+-    text_centered(sDraw, py + 98, 2, "PLEASE WAIT", C_DIM);
++    text_centered(sDraw, py + 48, 4, TR(SAVING), C_TEXT);
++    text_centered(sDraw, py + 98, 2, PKS_WAIT, C_DIM);
+@@ -298,4 +298,3 @@
+-    for (const char *t = msg; *t; t++, x0 += 16) {
+-        const unsigned ch = (unsigned char)*t;
+-        if (ch < 0x20 || ch > 0x7E) continue;
+-        const uint8_t *g = kMiyooFont[ch - 0x20];
++    for (const char *t = msg; *t; x0 += 16) {
++        uint8_t g[8];
++        miyoo_glyph(miyoo_utf8_next(&t), g);
+@@ -420 +419 @@
+-    static const char *OPT[2] = { "RESUME GAME", "NEW GAME" };
++    static const char *OPT[2] = { TR(RESUME_GAME), TR(NEW_GAME) };
+@@ -428 +427 @@
+-            text_centered(sDraw, oy + 120, 4, HH_TITLE_CAPS, C_TEXT);
++            text_centered(sDraw, oy + 120, 3, HH_TITLE_CAPS, C_TEXT);
+@@ -430 +429 @@
+-            if (confirm) text_centered(sDraw, oy + 400, 2, "ARE YOU SURE? (A)", C_SEL);
++            if (confirm) text_centered(sDraw, oy + 400, 2, TR(SURE), C_SEL);
+@@ -494 +493 @@
+-    handheld_menu_notify("SAVED SLOT 1");
++    handheld_menu_notify(TR(SAVE_FAILED));
+--- a/kit/platform/miyoo_remap.c
++++ b/kit/platform/miyoo_remap.c
+@@ -0,0 +1 @@
++#include "menu.h"
+@@ -214,4 +215,3 @@
+-    for (; *t; t++, x += 8 * k) {
+-        const unsigned ch = (unsigned char)*t;
+-        if (ch < 0x20 || ch > 0x7E) continue;
+-        const uint8_t *g = kMiyooFont[ch - 0x20];
++    for (; *t; x += 8 * k) {
++        uint8_t g[8];
++        miyoo_glyph(miyoo_utf8_next(&t), g);
+@@ -223 +223 @@
+-static int text_w(const char *t, int k) { return (int)strlen(t) * 8 * k; }
++static int text_w(const char *t, int k) { return miyoo_utf8_width(t, k); }
+@@ -331 +331 @@
+-    text_c(px + pw / 2, py + 26, 3, "CONTROLS", C_TEXT);
++    text_c(px + pw / 2, py + 26, 3, TR(CONTROLS), C_TEXT);
+@@ -340 +340 @@
+-            text_c(px + pw / 2, cy + 1, 2, "RESET TO DEFAULT", sel ? C_SEL : C_TEXT);
++            text_c(px + pw / 2, cy + 1, 2, TR(RESET_DEFAULT), sel ? C_SEL : C_TEXT);
+@@ -348 +348 @@
+-        int x = px + 396;
++        int x = px + 410;
+@@ -350 +350 @@
+-            if (blink) text(x, cy - 7, 2, "PRESS...", C_SEL);
++            if (blink) text(x, cy - 7, 2, TR(PRESS), C_SEL);
+@@ -369 +369 @@
+-        text_c(px + pw / 2, fy, 2, "PRESS THE NEW BUTTON  MENU: CANCEL", C_SEL);
++        text_c(px + pw / 2, fy, 2, TR(PRESS_NEW), C_SEL);
+@@ -372 +372 @@
+-        snprintf(buf, sizeof(buf), "%s %.10s? A: YES  B: NO", map_inv(row_out(&miyoo_remap_rows[cur])) ? "SWAP WITH" : "TAKE FROM",
++        snprintf(buf, sizeof(buf), PKS_SWAP, map_inv(row_out(&miyoo_remap_rows[cur])) ? TR(SWAP) : TR(TAKE),
+@@ -376 +376 @@
+-        text_c(px + pw / 2, fy, 2, "RESET ALL? A: YES  B: NO", C_SEL);
++        text_c(px + pw / 2, fy, 2, TR(RESET_ALL), C_SEL);
+@@ -378 +378 @@
+-        text_c(px + pw / 2, fy, 2, "A: RESET   B: BACK", C_DIM);
++        text_c(px + pw / 2, fy, 2, TR(RESET_HINT), C_DIM);
+@@ -380 +380 @@
+-        text_c(px + pw / 2, fy, 2, "FIXED   B: BACK", C_DIM);
++        text_c(px + pw / 2, fy, 2, TR(FIXED), C_DIM);
+@@ -382 +382 @@
+-        text_c(px + pw / 2, fy, 2, "A: CHANGE   B: BACK", C_DIM);
++        text_c(px + pw / 2, fy, 2, TR(CHANGE), C_DIM);
+--- a/kit/platform/savestate.c
++++ b/kit/platform/savestate.c
+@@ -0,0 +1 @@
++#include "menu.h"
+@@ -863,4 +864,4 @@
+-    if (!ok)                         snprintf(msg, sizeof(msg), "%s", save ? "SAVE FAILED" : "LOAD FAILED");
+-    else if (save)                   snprintf(msg, sizeof(msg), "SAVED SLOT %d", slot);
+-    else if (slot == QUICKSAVE_SLOT) snprintf(msg, sizeof(msg), "LOADED AUTO SAVE");
+-    else                             snprintf(msg, sizeof(msg), "LOADED SLOT %d", slot);
++    if (!ok)                         snprintf(msg, sizeof(msg), "%s", save ? TR(SAVE_FAILED) : TR(LOAD_FAILED));
++    else if (save)                   snprintf(msg, sizeof(msg), TR(SAVED), slot);
++    else if (slot == QUICKSAVE_SLOT) snprintf(msg, sizeof(msg), TR(LOADED_AUTO));
++    else                             snprintf(msg, sizeof(msg), TR(LOADED), slot);
+@@ -910 +911 @@
+-            if (!do_save(QUICKSAVE_SLOT)) handheld_menu_notify_wait("SAVE FAILED");
++            if (!do_save(QUICKSAVE_SLOT)) handheld_menu_notify_wait(TR(SAVE_FAILED));

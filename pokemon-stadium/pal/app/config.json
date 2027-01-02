@@ -1,0 +1,6 @@
+{
+  "label": "Pokémon Stadium PAL",
+  "icon": "icon.png",
+  "launch": "launch.sh",
+  "description": "Pokémon Stadium PAL (DE, FR, IT, ES)"
+}

@@ -25,3 +25,15 @@
 *.log
 gen/
 __pycache__/
+!pal/
+!pal/Makefile
+!pal/*.py
+!pal/*.sh
+!pal/*.h
+!pal/*.c
+!pal/runtime.patch
+!pal/README.md
+!pal/app/
+!pal/app/launch.sh
+!pal/app/config.json
+!pal/app/select.c
