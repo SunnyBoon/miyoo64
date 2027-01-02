@@ -60,6 +60,10 @@ typedef struct SYImageSetup
 
 // bss
 SYClient *sSYSchedulerClients;
+#ifdef SSB_PAL
+#include "../../../../pal/clock.h"
+extern SYClient sSYAudioClient;
+#endif
 SYTaskInfo *sSYSchedulerMainQueueHead; // largest priority/unk04?
 SYTaskInfo *sSYSchedulerMainQueueTail; // smallest priority/unk04?
 SYTaskGfx *sSYSchedulerCurrentTaskGfx;  // actually a pointer to SYTaskGfx?
@@ -162,6 +166,10 @@ void sySchedulerAddClient(SYClient *client, OSMesgQueue *mq, OSMesg *msg, u32 co
      * running (e.g. during boot). */
     osCreateMesgQueue(mq, msg, count);
     client->mq = mq;
+#ifdef SSB_PAL
+    /* NALP: audio subscribes to VI. Taskman and controllers use the timer. */
+    if (client == &sSYAudioClient) return;
+#endif
     client->next = sSYSchedulerClients;
     sSYSchedulerClients = client;
 #else
@@ -1097,7 +1105,9 @@ void sySchedulerVRetrace(void)
 
         if (temp);
     }
+#ifndef SSB_PAL
     sySchedulerSwapBuffer();
+#endif
     sySchedulerExecuteTasksAll();
 }
 
@@ -1310,6 +1320,15 @@ void sySchedulerThreadMain(void *arg)
         switch (mesg_code)
         {
         case INTR_VRETRACE:
+#ifdef SSB_PAL
+            if (sSYAudioClient.mq != NULL)
+                osSendMesg(sSYAudioClient.mq, (OSMesg)1, OS_MESG_NOBLOCK);
+            sySchedulerSwapBuffer();
+            sySchedulerExecuteTasksAll();
+            break;
+
+        case PAL_TIMER_MESSAGE:
+#endif
             sySchedulerVRetrace();
             break;
         

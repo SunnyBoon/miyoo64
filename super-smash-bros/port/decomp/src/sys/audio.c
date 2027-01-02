@@ -1,3 +1,10 @@
+#ifdef SSB_PAL
+#include "../../../../pal/clock.h"
+/* NALP 0x20bc8 selects the PAL divisor before the 184-sample mixer. */
+#define SY_AUDIO_FIELDS ((s32)PAL_FIELD_HZ)
+#else
+#define SY_AUDIO_FIELDS 60
+#endif
 #include <string.h>
 #include <sys/audio.h>
 #include <sys/scheduler.h>
@@ -315,8 +322,8 @@ static s16 syAudioGetPortSampleCount(void)
     }
 #endif
 
-    error_step = (high_count * 60) - target_rate;
-    error_limit = (high_count - low_count) * 60;
+    error_step = (high_count * SY_AUDIO_FIELDS) - target_rate;
+    error_limit = (high_count - low_count) * SY_AUDIO_FIELDS;
 
     if (error_step <= 0)
     {
@@ -996,7 +1003,7 @@ void syAudioMakeBGMPlayers(void)
     }
     n_alInit(&sSYAudioGlobals, &syn_config);
     
-    sSYAudioFrequency = (syn_config.outputRate / 60.0F);
+    sSYAudioFrequency = (syn_config.outputRate / (f32)SY_AUDIO_FIELDS);
     sSYAudioFrequency = ((sSYAudioFrequency / 184) * 184) + 184;
     D_8009D920_96D20 = sSYAudioFrequency - 184;
 #ifdef PORT

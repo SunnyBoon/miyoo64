@@ -46,15 +46,15 @@ stage,out=map(Path,sys.argv[1:])
 files=['config.json','icon.png','launch.sh','ssb64']
 assert sorted(x.name for x in stage.iterdir())==files
 out.mkdir()
-archive=out/'SmashPAL.zip'
+archive=out/'SmashPALFidelityTest.zip'
 with zipfile.ZipFile(archive,'x') as z:
     for name in files:
-        entry=zipfile.ZipInfo('App/SmashPAL/'+name,(2000,1,1,0,0,0))
+        entry=zipfile.ZipInfo('App/SmashPALFidelityTest/'+name,(2000,1,1,0,0,0))
         entry.external_attr=(0o100755 if name in ('ssb64','launch.sh') else 0o100644)<<16
         z.writestr(entry,(stage/name).read_bytes(),compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
 with zipfile.ZipFile(archive) as z:
     assert z.testzip() is None
-    assert all(z.read('App/SmashPAL/'+name)==(stage/name).read_bytes() for name in files)
+    assert all(z.read('App/SmashPALFidelityTest/'+name)==(stage/name).read_bytes() for name in files)
 digest=hashlib.sha256(archive.read_bytes()).hexdigest()
 (out/'SHA256SUMS').write_text(digest+'  '+archive.name+'\n')
 print(digest,archive)

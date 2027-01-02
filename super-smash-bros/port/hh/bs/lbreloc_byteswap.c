@@ -1667,6 +1667,10 @@ void *portFixupFTTexturePartContainer(void *container)
 	return sFixed;
 }
 
+#ifdef SSB_PAL
+#include "../../../pal/fighter_sound.h"
+#endif
+
 void portFixupFTAttributes(void *attr)
 {
 	if (attr == NULL)
@@ -1705,6 +1709,13 @@ void portFixupFTAttributes(void *attr)
 	fixup_rotate16(&w[0x30]);  // smash_sfx[2], pad
 	fixup_rotate16(&w[0x39]);  // itemthrow_vel_scale, itemthrow_damage_scale
 	fixup_rotate16(&w[0x3A]);  // heavyget_sfx, pad
+#ifdef SSB_PAL
+	uint16_t *sounds = (uint16_t *)&w[0x2D];
+	for (int i = 0; i < 7; i++)
+		sounds[i] = pal_fighter_sound(sounds[i]);
+	uint16_t *heavy = (uint16_t *)&w[0x3A];
+	*heavy = pal_fighter_sound(*heavy);
+#endif
 	fixup_bswap32(&w[0x3C]);   // shade_color[0] rgba
 	fixup_bswap32(&w[0x3D]);   // shade_color[1] rgba
 	fixup_bswap32(&w[0x3E]);   // shade_color[2] rgba

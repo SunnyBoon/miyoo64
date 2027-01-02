@@ -1,6 +1,7 @@
 /* main.c -- boot, the 60 Hz frame loop and display-list submission.
  *
- * The game's five N64 OS threads run as coroutines (bs/n64_stubs.c,
+ * PAL splits timer-driven gameplay from 50 Hz VI and audio. For NTSC,
+ * the game's five N64 OS threads run as coroutines (bs/n64_stubs.c,
  * coroutine.c). Each host tick does what one N64 vertical retrace did:
  *   1. propagate the VI framebuffer swap and deliver gfx completions that
  *      were deferred by one retrace (port_vi_simulate_vblank);
@@ -41,7 +42,14 @@ extern struct GfxWindowManagerAPI gfx_sdl;
 
 /* Decomp / bs/n64_stubs.c. */
 extern void syMainLoop(void);
+#ifdef SSB_PAL
+#include "../../pal/clock.h"
+extern void port_vi_simulate_vblank(int field);
+static uint32_t sPalFieldPhase HH_GS_BSS;
+static uint32_t sPalDeadlineRemainder HH_GS_BSS;
+#else
 extern void port_vi_simulate_vblank(void);
+#endif
 extern void port_resume_service_threads(void);
 typedef void *OSMesg;
 typedef struct OSMesgQueue OSMesgQueue;
@@ -263,8 +271,19 @@ static int run_tick(void)
     uint32_t t0 = port_time_us();
     { extern void hh_os_test_clock_tick(void); hh_os_test_clock_tick(); } /* SSB64_TESTCLOCK (tests) */
     gfx_sdl.handle_events();
+#ifdef SSB_PAL
+    /* Service the intervening field before this timer pulse. SP/DP completion
+     * is independent of the field and still progresses on every step. */
+    sPalFieldPhase += PAL_TIMER_CYCLES;
+    const int field = sPalFieldPhase >= PAL_FIELD_CYCLES;
+    if (field) sPalFieldPhase -= PAL_FIELD_CYCLES;
+    port_vi_simulate_vblank(field);
+    if (field) osSendMesg(&gSYSchedulerTaskMesgQueue, (OSMesg)(uintptr_t)INTR_VRETRACE, OS_MESG_NOBLOCK);
+    osSendMesg(&gSYSchedulerTaskMesgQueue, (OSMesg)(uintptr_t)PAL_TIMER_MESSAGE, OS_MESG_NOBLOCK);
+#else
     port_vi_simulate_vblank();
     osSendMesg(&gSYSchedulerTaskMesgQueue, (OSMesg)(uintptr_t)INTR_VRETRACE, OS_MESG_NOBLOCK);
+#endif
     port_resume_service_threads();
     {
         uint32_t dt = port_time_us() - t0;
@@ -696,14 +715,12 @@ int main(int argc, char **argv)
         sModeTicks[sPacerMode]++;
         run_tick();
 #ifdef SSB_PAL
-        /* The port uses US movement constants and 60-step timers. Budget five
-         * 20 ms pictures for six ticks. The catch-up tick produces no picture,
-         * and the original overload policy remains active on the other five. */
-        if (!free_run && sFrameCount % 6 == 0) {
-            sPendingDL = NULL;
-        } else {
-            deadline += free_run ? TICK_US : 20000u;
-        }
+        /* 46.875 MHz = 375 counts per 8 us. Carry the fractional deadline
+         * across ticks. Present the last submission before the next field. */
+        sPalDeadlineRemainder += PAL_TIMER_CYCLES * 8u;
+        deadline += sPalDeadlineRemainder / 375u;
+        sPalDeadlineRemainder %= 375u;
+        if (sPalFieldPhase + PAL_TIMER_CYCLES < PAL_FIELD_CYCLES) sPendingDL = NULL;
 #else
         deadline += TICK_US;
 #endif

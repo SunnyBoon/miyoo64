@@ -23,13 +23,20 @@ static u64 sTimeBase;
  * by 64 cycles, so the game's busy waits on the clock end. Off: the host clock, as the
  * N64's free-running counter; this file stays out of save states. */
 #include "hh_game.h"
+#ifdef SSB_PAL
+#include "../../../pal/clock.h"
+#endif
 extern char *getenv(const char *name);
 static u64 sTestClock HH_GS_BSS;
 static int sTestClockOn = -1;
 void hh_os_test_clock_tick(void)
 {
     if (sTestClockOn < 0) sTestClockOn = getenv("SSB64_TESTCLOCK") != NULL;
+#ifdef SSB_PAL
+    if (sTestClockOn) sTestClock += PAL_TIMER_CYCLES;
+#else
     if (sTestClockOn) sTestClock += OS_USEC_TO_CYCLES(16667ull);
+#endif
 }
 
 OSTime osGetTime(void)

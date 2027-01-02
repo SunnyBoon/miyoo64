@@ -1,5 +1,5 @@
 {
-  "label": "Super Smash Bros. PAL",
+  "label": "Smash PAL Fidelity Test",
   "icon": "icon.png",
   "launch": "launch.sh",
   "description": "European version (EN, FR, DE)"

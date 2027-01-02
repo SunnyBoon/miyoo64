@@ -452,9 +452,17 @@ void osViSwapBuffer(void *frameBufPtr)
 	sPortViNextFB = frameBufPtr;
 }
 
+#ifdef SSB_PAL
+void port_vi_simulate_vblank(int field)
+#else
 void port_vi_simulate_vblank(void)
+#endif
 {
-	if (sPortViNextFB != NULL) {
+#ifdef SSB_PAL
+    if (field && sPortViNextFB != NULL) {
+#else
+    if (sPortViNextFB != NULL) {
+#endif
 		sPortViCurrentFB = sPortViNextFB;
 	}
 

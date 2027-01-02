@@ -16,9 +16,15 @@
 #define FTLINK_SPINATTACK_GRAVITY_MUL 0.23F            // Multiplies gravity
 #define FTLINK_SPINATTACK_AIR_DRIFT_MUL 0.5F           // Multiplies aerial drift
 #if defined(REGION_US)
-#define FTLINK_SPINATTACK_AIR_VEL_Y 69.0F              // Nice vertical height gain
+#ifdef SSB_PAL
+#define FTLINK_SPINATTACK_AIR_VEL_Y 72.0F              // NALP 0xe0918, applied by ftLinkSpecialAirHiSetStatus
+#define FTLINK_SPINATTACK_FALLSPECIAL_DRIFT 0.4F       // NALP 0xe0588
+#define FTLINK_SPINATTACK_LANDING_LAG 0.78F            // NALP 0xe0584 loads ROM 0x1090a8
+#else
+#define FTLINK_SPINATTACK_AIR_VEL_Y 69.0F
 #define FTLINK_SPINATTACK_FALLSPECIAL_DRIFT 0.6F       // Aerial drift multiplier once Link enters freefall after aerial Spin Attack
 #define FTLINK_SPINATTACK_LANDING_LAG 0.65F            // Divide landing animation length by this value
+#endif
 #else
 #define FTLINK_SPINATTACK_AIR_VEL_Y 71.0F              // Vertical height gain
 #define FTLINK_SPINATTACK_FALLSPECIAL_DRIFT 0.75F      // Aerial drift multiplier once Link enters freefall after aerial Spin Attack

@@ -11,6 +11,21 @@ extern void port_dump_backtrace(void);
 #endif
 #include <sys/controller.h>
 
+#ifdef SSB_PAL
+#include "../../../../pal/fighter_sound.h"
+extern int portRelocFindContainingFile(const void *, uintptr_t *, size_t *);
+static inline u16 ftMainReadSound(FTMotionScript *ms)
+{
+    FTMotionEventDefault *event = ftMotionEventCastAdvance(ms, FTMotionEventDefault);
+    /* Compiled scSubsys animation scripts still use logical sound IDs. */
+    if (event->value >= 309 && portRelocFindContainingFile(event, NULL, NULL))
+        return pal_fighter_sound(event->value);
+    return event->value;
+}
+#else
+#define ftMainReadSound(ms) (ftMotionEventCastAdvance(ms, FTMotionEventDefault)->value)
+#endif
+
 extern alSoundEffect* func_800269C0_275C0(u16);
 extern void func_ovl0_800C9A38();
 
@@ -365,7 +380,7 @@ void ftMainParseMotionEvent(GObj *fighter_gobj, FTStruct *fp, FTMotionScript *ms
     case nFTMotionEventPlayFGMStoreInfo:
         if (!(fp->is_muted))
         {
-            fp->p_sfx = func_800269C0_275C0(ftMotionEventCastAdvance(ms, FTMotionEventDefault)->value);
+            fp->p_sfx = func_800269C0_275C0(ftMainReadSound(ms));
 
             fp->sfx_id = (fp->p_sfx != NULL) ? fp->p_sfx->sfx_id : 0;
         }
@@ -375,7 +390,7 @@ void ftMainParseMotionEvent(GObj *fighter_gobj, FTStruct *fp, FTMotionScript *ms
     case nFTMotionEventPlayFGM:
         if (!(fp->is_muted))
         {
-            func_800269C0_275C0(ftMotionEventCastAdvance(ms, FTMotionEventDefault)->value);
+            func_800269C0_275C0(ftMainReadSound(ms));
         }
         else ftMotionEventAdvance(ms, FTMotionEventDefault);
         break;
@@ -383,7 +398,7 @@ void ftMainParseMotionEvent(GObj *fighter_gobj, FTStruct *fp, FTMotionScript *ms
     case nFTMotionEventPlayLoopSFXStoreInfo:
         if (!(fp->is_muted))
         {
-            ftParamPlayLoopSFX(fp, ftMotionEventCastAdvance(ms, FTMotionEventDefault)->value);
+            ftParamPlayLoopSFX(fp, ftMainReadSound(ms));
         }
         else ftMotionEventAdvance(ms, FTMotionEventDefault);
         break;
@@ -395,7 +410,7 @@ void ftMainParseMotionEvent(GObj *fighter_gobj, FTStruct *fp, FTMotionScript *ms
     case nFTMotionEventPlayVoiceStoreInfo:
         if (!(fp->is_muted) && (fp->attr->is_have_voice))
         {
-            ftParamPlayVoice(fp, ftMotionEventCastAdvance(ms, FTMotionEventDefault)->value);
+            ftParamPlayVoice(fp, ftMainReadSound(ms));
         }
         else ftMotionEventAdvance(ms, FTMotionEventDefault);
         break;
@@ -403,7 +418,7 @@ void ftMainParseMotionEvent(GObj *fighter_gobj, FTStruct *fp, FTMotionScript *ms
     case nFTMotionEventPlayLoopVoiceStoreInfo:
         if (!(fp->is_muted) && (fp->attr->is_have_voice))
         {
-            ftParamPlayLoopSFX(fp, ftMotionEventCastAdvance(ms, FTMotionEventDefault)->value);
+            ftParamPlayLoopSFX(fp, ftMainReadSound(ms));
         }
         else ftMotionEventAdvance(ms, FTMotionEventDefault);
         break;
