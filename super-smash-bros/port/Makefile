@@ -25,6 +25,10 @@ endif
 ifneq ($(SAN),)
   BUILD := $(BUILD)-san
 endif
+ifeq ($(PAL),1)
+  BUILD := $(BUILD)-pal
+  OPT_PAL := -DSSB_PAL
+endif
 TARGET   := $(BUILD)/ssb64
 
 ifeq ($(PLAT),miyoo)
@@ -75,7 +79,7 @@ WARN := -Werror=implicit-function-declaration -Werror=int-conversion \
         -Wno-implicit-int -Wno-pointer-sign -Wno-unused-value -Wno-unused-variable \
         -Wno-unused-but-set-variable -Wno-unused-function -Wno-shift-negative-value \
         -Wno-multichar -Wno-builtin-declaration-mismatch
-BASEFLAGS := $(ARCH) $(OPT) -std=gnu11 -fsigned-char -fno-strict-aliasing -fwrapv -fno-common \
+BASEFLAGS := $(OPT_PAL) $(ARCH) $(OPT) -std=gnu11 -fsigned-char -fno-strict-aliasing -fwrapv -fno-common \
              -fno-math-errno -ffp-contract=off -fno-builtin-sinf -fno-builtin-cosf $(DEFS) $(PLATDEF) $(WARN)
 # Game code and the BattleShip-derived stubs see the decomp's headers first
 # (it ships its own libc/ultra64 headers). Our own layer and the renderer see
@@ -124,9 +128,13 @@ all: $(TARGET)
 # A fresh random stamp on every link (DKR's): save states record it and refuse any other
 # build, since their fixed addresses belong to one exact executable.
 STAMP_C := $(BUILD)/stamp/build_stamp.c
-$(TARGET): $(OBJ) gamestate.ld
+$(TARGET): $(OBJ) gamestate.ld $(if $(OPT_PAL),Makefile)
 	@mkdir -p $(BUILD)/stamp
+ifeq ($(PAL),1)
+	@echo "const unsigned int port_build_stamp = 0x$$(cat $(OBJ) gamestate.ld | sha256sum | cut -c1-8);" > $(STAMP_C)
+else
 	@echo "const unsigned int port_build_stamp = 0x$$(od -An -N4 -tx4 /dev/urandom | tr -d ' ');" > $(STAMP_C)
+endif
 	@$(CC) $(PORT_CFLAGS) -c $(STAMP_C) -o $(STAMP_C:.c=.o)
 	$(CC) $(ARCH) $(LDFLAGS) -o $@ $(OBJ) $(STAMP_C:.c=.o) $(SDL_LIBS) -lm
 

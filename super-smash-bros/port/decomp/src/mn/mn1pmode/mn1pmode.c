@@ -238,6 +238,12 @@ void mn1PModeMake1PGame(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 161.0F;
+#ifdef SSB_PAL
+    if (sobj->sprite.width == 172) {
+        sobj->pos.x = 129.0F;
+        sobj->sprite.scalex = 0.84F;
+    }
+#endif
     sobj->pos.y = 46.0F;
 }
 
@@ -267,6 +273,12 @@ void mn1PModeMakeTrainingMode(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 107.0F;
+#ifdef SSB_PAL
+    if (sobj->sprite.width == 172) {
+        sobj->pos.x = 104.0F;
+        sobj->sprite.scalex = 0.84F;
+    }
+#endif
     sobj->pos.y = 87.0F;
 }
 
@@ -306,6 +318,12 @@ void mn1PModeMakeBonus1Practice(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 97.0F;
+#ifdef SSB_PAL
+    if (sobj->sprite.width == 172) {
+        sobj->pos.x = 89.0F;
+        sobj->sprite.scalex = 0.84F;
+    }
+#endif
     sobj->pos.y = 127.0F;
 }
 
@@ -345,6 +363,12 @@ void mn1PModeMakeBonus2Practice(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 86.0F;
+#ifdef SSB_PAL
+    if (sobj->sprite.width == 172) {
+        sobj->pos.x = 78.0F;
+        sobj->sprite.scalex = 0.84F;
+    }
+#endif
     sobj->pos.y = 149.0F;
 }
 

@@ -6,7 +6,11 @@
 #define HH_GAME_ID   "ssb64"          /* file names, the state build id, the relaunch's fallback name */
 #define HH_GAME_TITLE "SUPER SMASH BROS." /* the Miyoo menu's heading and resume prompt (kit miyoo_menu.c) */
 #define HH_ENV(name) "SSB64_" name     /* environment knobs: SSB64_DATA, SSB64_RESUME_ANSWER, SSB64_MENU_TEST */
+#ifdef SSB_PAL
+#define HH_SS_MAGIC  0x4e414c50u  /* NALP */
+#else
 #define HH_SS_MAGIC  0x53534253u      /* 'SSBS': save-state header magic */
+#endif
 
 /* Save states hold only the .game_data/.game_bss ranges port/gamestate.ld gathers
  * (__gamedata_start/_end, __gamebss_start/_end): every decomp object's .data and .bss (the game,

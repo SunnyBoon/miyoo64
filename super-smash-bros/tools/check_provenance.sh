@@ -20,7 +20,7 @@ for f in $list; do
     fi
 done
 # generated headers the build pulls in: only the credits tables from tracked text
-gen=$(find "build/$PLAT/gen" -type f 2>/dev/null | grep -v '/credits/' || true)
+gen=$(find "build/$PLAT${PAL:+-pal}/gen" -type f 2>/dev/null | grep -v '/credits/' || true)
 [ -z "$gen" ] || { echo "UNEXPECTED generated input: $gen"; bad=$((bad + 1)); }
 echo "provenance: $n code sources checked, $bad problems"
 [ "$n" -ge 400 ] || { echo "ERROR: only $n sources listed - the check did not run"; exit 1; }

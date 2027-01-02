@@ -32,6 +32,10 @@
 #include <string.h>
 
 #include "romdata.h"
+#ifdef SSB_PAL
+#include "../../../pal/files.h"
+#include "../../../pal/labels.h"
+#endif
 #include "port_log.h"
 #include "port_aobj_fixup.h"
 #include "bridge/framebuffer_capture.h"
@@ -567,9 +571,12 @@ static void lbRelocLoadAndRelocFileImpl(u32 file_id, void *ram_dst, u32 bytes_nu
 		reloc_extern = next_reloc;
 	}
 
-	if (chain_bits != NULL)
-	{
-		portRelocFixupFighterFigatree(ram_dst, copySize, chain_bits);
+#ifdef SSB_PAL
+    pal_labels(file_id, ram_dst, copySize);
+#endif
+    if (chain_bits != NULL)
+    {
+        portRelocFixupFighterFigatree(ram_dst, copySize, chain_bits);
 		sFigatreeChainBitsDepth--;
 
 		/* Tell the AObj EVENT32 un-halfswapper this range was halfswapped, so

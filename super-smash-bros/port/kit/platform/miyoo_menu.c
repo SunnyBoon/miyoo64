@@ -21,7 +21,11 @@
 #include "hh_game.h"
 #include "handheld_menu.h"
 #include "savestate.h"
+#ifdef SSB_PAL
+#include "../../../pal/language.h"
+#else
 #include "miyoo_font.h"
+#endif
 #include "miyoo_remap.h"
 #if defined(MIYOO)
 #include "miyoo_sleepsave.h"
@@ -75,10 +79,16 @@ static void fill(SDL_Surface *s, int x, int y, int w, int h, uint32_t c) {
 void miyoo_text(SDL_Surface *s, int x, int y, int k, const char *t, uint32_t c) {
     const uint32_t px = SDL_MapRGB(s->format, (c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF);
     const int bpp = s->format->BytesPerPixel;
+#ifdef SSB_PAL
+    for (t = pal_text(t); *t; x += 8 * k) {
+        uint8_t g[8];
+        miyoo_glyph(miyoo_utf8_next(&t), g);
+#else
     for (; *t; t++, x += 8 * k) {
         const unsigned ch = (unsigned char)*t;
         if (ch < 0x20 || ch > 0x7E) continue;
         const uint8_t *g = kMiyooFont[ch - 0x20];
+#endif
         for (int gy = 0; gy < 8; gy++)
             for (int gx = 0; gx < 8; gx++) {
                 if (!(g[gy] & (1u << gx))) continue;
@@ -96,7 +106,11 @@ void miyoo_text(SDL_Surface *s, int x, int y, int k, const char *t, uint32_t c) 
             }
     }
 }
+#ifdef SSB_PAL
+int miyoo_text_w(const char *t, int k) { return miyoo_utf8_width(pal_text(t), k); }
+#else
 int miyoo_text_w(const char *t, int k) { return (int)strlen(t) * 8 * k; }
+#endif
 static void text_centered(SDL_Surface *s, int cy, int k, const char *t, uint32_t c) {
     miyoo_text(s, (s->w - miyoo_text_w(t, k)) / 2, cy - 4 * k, k, t, c);
 }
@@ -240,11 +254,17 @@ void miyoo_menu_overlay(SDL_Surface *screen) {
     miyoo_text(screen, m + 4 * k, m + 3 * k, k, msg, C_TEXT);
 }
 
+#ifdef SSB_PAL
+#include "../../../pal/choose.h"
+#endif
 void handheld_menu_init(struct SDL_Surface *screen) {
     sScreenPtr = (SDL_Surface *)screen;
     sBackup = SDL_CreateRGBSurface(SDL_SWSURFACE, SCREEN_W, SCREEN_H, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0);
     sDraw = SDL_CreateRGBSurface(SDL_SWSURFACE, SCREEN_W, SCREEN_H, 32, 0x00FF0000, 0x0000FF00, 0x000000FF, 0);
     sInited = sBackup != NULL && sDraw != NULL;
+#ifdef SSB_PAL
+    if (sInited) pal_choose_language();
+#endif
     /* the render settings: the 3D at 100% (or <GAME>_INTRES) with SMOOTH */
     { const char *b = getenv(HH_ENV("MAGBILIN")); gfx_soft_magbilin = (b && b[0] == '1'); }
     gfx_sdl12_set_display_mode(HH_DISPLAY_CONVERT);

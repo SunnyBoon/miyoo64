@@ -6028,4 +6028,7 @@
 #define llMNTitleUnknownAnimJoint ((intptr_t)0) /* STUBBED */
 #define llMNTitleUnknownDObjDesc ((intptr_t)0) /* STUBBED */
 
+#ifdef SSB_PAL
+#include "../../../pal/offsets.h"
+#endif
 #endif /* _RELOC_DATA_H_ */

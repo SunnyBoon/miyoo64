@@ -1,0 +1,6 @@
+{
+  "label": "Super Smash Bros. PAL",
+  "icon": "icon.png",
+  "launch": "launch.sh",
+  "description": "European version (EN, FR, DE)"
+}

@@ -695,7 +695,18 @@ int main(int argc, char **argv)
         if (sAbOn) ab_window(sFrameCount / PACER_ROTATE_TICKS);
         sModeTicks[sPacerMode]++;
         run_tick();
+#ifdef SSB_PAL
+        /* The port uses US movement constants and 60-step timers. Budget five
+         * 20 ms pictures for six ticks. The catch-up tick produces no picture,
+         * and the original overload policy remains active on the other five. */
+        if (!free_run && sFrameCount % 6 == 0) {
+            sPendingDL = NULL;
+        } else {
+            deadline += free_run ? TICK_US : 20000u;
+        }
+#else
         deadline += TICK_US;
+#endif
         int32_t slack = (int32_t)(deadline - port_time_us());
 
         if (sPendingDL != NULL) {

@@ -45,3 +45,8 @@ port/ssb64_data/
 .DS_Store
 # the Miyoo64 repository's docs
 !SETTINGS.md
+!pal/
+!pal/*.h
+!pal/*.sh
+!pal/config.json
+!pal/README.md

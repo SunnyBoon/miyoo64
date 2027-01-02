@@ -550,6 +550,12 @@ void mnModeSelectMakeLabels(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 224.0F;
+#ifdef SSB_PAL
+    if (sobj->sprite.width == 172) {
+        sobj->pos.x = 163.0F;
+        sobj->sprite.scalex = 0.84F;
+    }
+#endif
     sobj->pos.y = 52.0F;
     
 #ifdef PORT
@@ -566,6 +572,12 @@ void mnModeSelectMakeLabels(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 183.0F;
+#ifdef SSB_PAL
+    if (sobj->sprite.width == 172) {
+        sobj->pos.x = 130.0F;
+        sobj->sprite.scalex = 0.84F;
+    }
+#endif
     sobj->pos.y = 89.0F;
     
 #ifdef PORT
@@ -582,6 +594,12 @@ void mnModeSelectMakeLabels(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 142.0F;
+#ifdef SSB_PAL
+    if (sobj->sprite.width == 172) {
+        sobj->pos.x = 90.0F;
+        sobj->sprite.scalex = 0.84F;
+    }
+#endif
     sobj->pos.y = 126.0F;
     
 #ifdef PORT
@@ -598,6 +616,12 @@ void mnModeSelectMakeLabels(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 102.0F;
+#ifdef SSB_PAL
+    if (sobj->sprite.width == 172) {
+        sobj->pos.x = 50.0F;
+        sobj->sprite.scalex = 0.84F;
+    }
+#endif
     sobj->pos.y = 163.0F;
 }
 

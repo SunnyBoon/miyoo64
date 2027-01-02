@@ -16,6 +16,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef SSB_PAL
+#include "../../pal/banks.h"
+#else
 #define ROMDATA_SLICE_START   0x001AC870u   /* US: relocData table (lLBRelocTableAddr) */
 #define ROMDATA_SLICE_END     0x00F5F4E0u   /* US: end of fgm.ucd, start of rom_pad */
 #define ROMDATA_RELOC_TABLE   0x001AC870u
@@ -54,7 +57,8 @@
 #define ROMDATA_GRYOSTER_TXB      0x00B22A00u
 #define ROMDATA_MNTITLE_SCB       0x00B22C30u
 #define ROMDATA_MNTITLE_TXB       0x00B22D40u
-#define ROMDATA_PARTICLES_END     0x00B277B0u   /* = S1_music_sbk */
+#define ROMDATA_PARTICLES_END     0x00B277B0u
+#endif   /* = S1_music_sbk */
 
 #ifdef __cplusplus
 extern "C" {

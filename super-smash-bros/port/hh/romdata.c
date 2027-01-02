@@ -17,7 +17,19 @@ extern void port_log_always(const char *fmt, ...);
 #include "bs/vpk0.h"
 #include "miyoo_romfind.h"
 
+#ifdef SSB_PAL
+#define ROM_SIZE 0x02000000u
+#define NO_ROM "No European Super Smash Bros. ROM found (app folder or Roms/)"
+#define BAD_FILE "not the PAL ROM"
+#define BAD_CART "Use the European (PAL) cart."
+#define BAD_SIZE "It is not a 32 MB N64 ROM."
+#else
+#define BAD_SIZE "It is not a 16 MB N64 ROM."
+#define BAD_CART "It must be the US (NTSC) cart."
+#define BAD_FILE "not the US ROM"
+#define NO_ROM "No Super Smash Bros. (USA) ROM found (the game folder, Roms/, the card 2 folders deep)"
 #define ROM_SIZE        0x01000000u     /* 16 MiB */
+#endif
 #define SLICE_MAGIC     "SSB64RD1"
 #define SLICE_NAME      "romdata.bin"
 
@@ -214,8 +226,8 @@ static void set_sub(const char *path) {
  * the last file try_rom opened was, for the log. B9 (2026-10-01; diddy-kong-racing 3730150, mario-kart-64
  * efd9b8a, F-Zero X aefb4d2): the search opens every .bin/.z64/... two folders deep on the card, and
  * any refusal turned "No Super Smash Bros. ROM found." into "No usable Super Smash Bros. ROM." with
- * that file's reason -- the other ports' N64 ROMs ("It is not a 16 MB N64 ROM.", or for a 16 MB one
- * such as Diddy Kong Racing or F-Zero X "It must be the US (NTSC) cart.") and other systems' 16 MB
+ * that file's reason -- the other ports' N64 ROMs (BAD_SIZE, or for a 16 MB one
+ * such as Diddy Kong Racing or F-Zero X BAD_CART) and other systems' 16 MB
  * .bin games. Only a file whose header says Smash (header_is_smash) sets sReject now. */
 static const char *sReject, *sWhy;
 /* The version a refused Smash dump is, by its header's country code (E USA, J Japan, P Europe,
@@ -223,9 +235,13 @@ static const char *sReject, *sWhy;
 static const char *sRejectVer, *sCurVer;
 static const char *version_say(uint8_t c)
 {
+#ifdef SSB_PAL
+    return c == 'P' ? NULL : "Use the European (PAL) version.";
+#else
     return c == 'E' ? NULL : c == 'P' ? "It is the European (PAL) version." :
            c == 'J' ? "It is the Japanese version." : c == 'U' ? "It is the Australian (PAL) version." :
            "It is not the US version.";
+#endif
 }
 
 /* Normalises any of the three N64 dump byte orders to .z64 (big-endian). */
@@ -280,7 +296,7 @@ static uint8_t *try_rom(const char *path, char sha_out[41])
     }
     const int smash = header_is_smash(hdr);
     if (smash) sCurVer = version_say(hdr[0x3E]);
-    if (st.st_size != ROM_SIZE) { fclose(f); return refuse(smash, "It is not a 16 MB N64 ROM."); }
+    if (st.st_size != ROM_SIZE) { fclose(f); return refuse(smash, BAD_SIZE); }
     set_sub(path);
     uint8_t *rom = malloc(ROM_SIZE);
     screen_progress("Reading the ROM", 1);
@@ -305,7 +321,7 @@ static uint8_t *try_rom(const char *path, char sha_out[41])
     sha1_hex(&c, sha_out);
     port_log_always("SSB64: ROM candidate %s sha1=%s\n", path, sha_out);
     if (strcmp(sha_out, ROMDATA_US_SHA1) != 0) {
-        free(rom); snprintf(sSub, sizeof sSub, SUB_DEFAULT); return refuse(smash, "It must be the US (NTSC) cart.");
+        free(rom); snprintf(sSub, sizeof sSub, SUB_DEFAULT); return refuse(smash, BAD_CART);
     }
     return rom;
 }
@@ -317,7 +333,7 @@ static int rom_try(const char *path, void *ctx)
 {
     struct RomTry *t = (struct RomTry *)ctx;
     if ((t->rom = try_rom(path, t->sha)) != NULL) return 1;
-    port_log_always("SSB64: skipping %s (%s)\n", path, sWhy ? sWhy : "not the US ROM");
+    port_log_always("SSB64: skipping %s (%s)\n", path, sWhy ? sWhy : BAD_FILE);
     return 0;
 }
 
@@ -458,11 +474,11 @@ int romdata_init(const char *save_dir, char *err, size_t err_size)
     sRejectVer = NULL;
     uint8_t *rom = find_rom(save_dir, found, sizeof found, sha);
     if (!rom) {
-        snprintf(err, err_size, "No Super Smash Bros. (USA) ROM found (the game folder, Roms/, the card 2 folders deep)");
+        snprintf(err, err_size, NO_ROM);
         sSub[0] = 0; /* the error screens carry no name line */
         if (sReject) {
             port_log_always("SSB64: rejected: %s%s%s\n", sReject, sRejectVer ? " " : "", sRejectVer ? sRejectVer : "");
-            if (sRejectVer) fail_screen("No usable Super Smash Bros. ROM.", sRejectVer, "It must be the US (NTSC) cart.");
+            if (sRejectVer) fail_screen("No usable Super Smash Bros. ROM.", sRejectVer, BAD_CART);
             fail_screen("No usable Super Smash Bros. ROM.", sReject, NULL);
         }
         fail_screen("No Super Smash Bros. ROM found.", MRF_NOT_FOUND_1, MRF_NOT_FOUND_2);
