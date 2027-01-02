@@ -6,7 +6,7 @@ Use the single European NBKP revision 0 cartridge, 16 MiB. Its SHA-1 in .z64 ord
 
 Extract `BanjoKazooiePAL.zip` at the SD root. Put your own uncompressed European dump in `App/BanjoKazooiePAL/rom.z64`. The usual card search also accepts .z64, .v64 and .n64 in Roms/N64. A dump found elsewhere is normalized into the app's data folder. Keep your own files and back up your EEPROM before updating.
 
-Choose a language with Up/Down and A or START. B returns to Onion. The app remembers the selection in `data/language`. All three languages share the cartridge's EEPROM. To switch language, start a new session instead of loading an existing state. The system menu remains in English. See [the controls](../README.md#controls). Use the in-game save and quit option before updating. Save states depend on the build.
+Choose a language with Up/Down and A or START. B returns to Onion. The app remembers the selection in `data/language`. All three languages share the cartridge's EEPROM. To switch language, start a new session instead of loading an existing state. The Miyoo start prompt follows the selector. Once the game starts, all Miyoo menus follow the active dialogue language, including after a state load. A confirmed in-game choice updates the next launch default. Loading a state leaves that preference alone. See [the controls](../README.md#controls). Use the in-game save and quit option before updating. Save states depend on the build.
 
 ## Build from banjo-kazooie/
 

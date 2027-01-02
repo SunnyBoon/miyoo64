@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include "../../kit-i18n/miyoo_utf8.h"
 #include <SDL.h>
+#include "language.h"
 extern void miyoo_glyph_extended(unsigned, uint8_t [11]);
 static const char *names[] = {"English", "Français", "Deutsch"};
 static const char *hints[] = {
@@ -143,18 +144,12 @@ error:
 int main(void)
 {
     const int list[] = {0, 1, 2};
-    FILE *f = fopen("data/language", "r");
-    int last = f ? fgetc(f) - '0' : 0;
-    if (f) fclose(f);
+    int last = bk_read_language("data");
     int choice = choose(list, 3, last >= 0 && last < 3 ? last : 0);
     if (choice < 0) return 0;
     char lang[] = {(char)('0'+choice), 0};
     if (setenv("BK_LANGUAGE", lang, 1)) return 1;
-    f = fopen("data/language.tmp", "w");
-    if (f) {
-        int ok = fputs(lang, f) >= 0;
-        if (!fclose(f) && ok) rename("data/language.tmp", "data/language");
-    }
+    bk_write_language("data", choice);
     execl("./banjo", "banjo", (char *)NULL);
     perror("banjo");
     return 1;

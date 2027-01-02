@@ -204,12 +204,13 @@ diff --git a/src/core2/code_5C870.c b/src/core2/code_5C870.c
 index 9475d843..003faab0 100644
 --- a/src/core2/code_5C870.c
 +++ b/src/core2/code_5C870.c
-@@ -554,0 +555,7 @@ void game_init(enum map_e map_id){
+@@ -554,0 +555,8 @@ void game_init(enum map_e map_id){
 +    {
-+        const char *lang = getenv("BK_LANGUAGE");
-+        if (lang && lang[0] >= '0' && lang[0] <= '2' && !lang[1]) {
-+            func_8031B5C4(lang[0] - '0');
-+            printf("[pal] language %c\n", lang[0]);
++        extern int bk_start_language(void);
++        int lang = bk_start_language();
++        if (lang >= 0) {
++            func_8031B5C4(lang);
++            printf("[pal] language %d\n", lang);
 +        }
 +    }
 diff --git a/src/core2/code_5DBC0.c b/src/core2/code_5DBC0.c
@@ -257,3 +258,9 @@ index 0825c092..6eeec21d 100644
 @@ -920 +920 @@ int func_803110F8(s32 next_state, s32 arg1, s32 arg2, s32 arg3, void (*arg4)(Act
 -    gcdialog_showDialogConditional(next_state + 0xe57, 0x84, NULL, NULL, NULL, NULL, arg4);
 +    gcdialog_showDialogConditional(next_state + 0xA81, 0x84, NULL, NULL, NULL, NULL, arg4);
+--- a/src/SM/code_46C0.c
++++ b/src/SM/code_46C0.c
+@@ -74 +74,3 @@
++            extern void bk_remember_language(void);
+             func_8031B5C4(D_8038BFC2_pal - 1);
++            bk_remember_language();

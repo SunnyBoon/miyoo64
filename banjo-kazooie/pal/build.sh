@@ -13,6 +13,8 @@ git -C "$tree/src" apply --whitespace=nowarn "$PWD/decomp.patch"
 patch --batch -l --fuzz=0 -p1 -d "$tree/src" <pal/game.patch
 cp -r hh "$tree/src/"
 patch --batch --fuzz=0 -p1 -d "$tree/src/hh" <pal/runtime.patch
+cp pal/bk_menu.c "$tree/src/hh/"
+cp pal/{bk_menu,language,miyoo_remap_locale}.h ../kit-i18n/{miyoo_common_text.h,miyoo_utf8.h,miyoo_glyph.inc} "$tree/src/hh/kit/platform/"
 ln -s "$rom" "$tree/rom.z64"
 python3 -B pal/inflate.py "$rom" "$tree/decompressed.pal.z64"
 mkdir "$tree/stage"

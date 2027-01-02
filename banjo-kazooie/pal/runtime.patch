@@ -126,25 +126,30 @@
 +        hh_romscreen_fail(NULL, "No Banjo-Kazooie ROM found.", "Copy your PAL ROM (.z64/.v64/.n64)",
 --- a/hh_hw.c
 +++ b/hh_hw.c
-@@ -23 +23 @@
+@@ -17,0 +18 @@
++#include "bk_menu.h"
+@@ -23 +24 @@
 -s32 osTvType = OS_TV_NTSC;
 +s32 osTvType = OS_TV_PAL;
-@@ -511 +511 @@
+@@ -366 +367 @@
+-        handheld_menu_notify("GAME SAVE FAILED");
++        handheld_menu_notify(BK_TR(GAME_SAVE_FAILED));
+@@ -511 +512 @@
 -#define HH_VI_NTSC_CLOCK 48681812u
 +#define HH_VI_PAL_CLOCK 49656530u
-@@ -538 +538 @@
+@@ -538 +539 @@
 -    return (u64)(len / 4) * g_ai_dacrate * HH_COUNT_HZ / HH_VI_NTSC_CLOCK;
 +    return (u64)(len / 4) * g_ai_dacrate * HH_COUNT_HZ / HH_VI_PAL_CLOCK;
-@@ -556 +556 @@
+@@ -556 +557 @@
 -    f32 f = HH_VI_NTSC_CLOCK / (f32)frequency + .5f;
 +    f32 f = HH_VI_PAL_CLOCK / (f32)frequency + .5f;
-@@ -561 +561 @@
+@@ -561 +562 @@
 -    return HH_VI_NTSC_CLOCK / (s32)dacRate;
 +    return HH_VI_PAL_CLOCK / (s32)dacRate;
-@@ -570 +570 @@
+@@ -570 +571 @@
 -    played = (now - g_ai[0].start) * HH_VI_NTSC_CLOCK / ((u64)g_ai_dacrate * HH_COUNT_HZ) * 4;
 +    played = (now - g_ai[0].start) * HH_VI_PAL_CLOCK / ((u64)g_ai_dacrate * HH_COUNT_HZ) * 4;
-@@ -599 +599 @@
+@@ -599 +600 @@
 -    hh_plat_audio_out(buf, len, HH_VI_NTSC_CLOCK / g_ai_dacrate);
 +    hh_plat_audio_out(buf, len, HH_VI_PAL_CLOCK / g_ai_dacrate);
 --- a/hh_os.h
@@ -162,3 +167,110 @@
 @@ -8 +8 @@
 -#define HH_SS_MAGIC  0x424B5353u      /* 'BKSS': save-state header magic */
 +#define HH_SS_MAGIC  0x424B5053u      /* 'BKPS': save-state header magic */
+--- a/kit/platform/miyoo_menu.c
++++ b/kit/platform/miyoo_menu.c
+@@ -26 +26,3 @@
+-#include "miyoo_font.h"
++#include "bk_menu.h"
++#include "miyoo_utf8.h"
++#include "miyoo_glyph.inc"
+@@ -47 +48,0 @@
+-static const char *ITEM[I_COUNT] = { "RESUME", "SAVE STATE", "LOAD STATE", "CONTROLS", "EXIT GAME" };
+@@ -74,5 +75,5 @@
+-    for (; *t; t++, x += 8 * k) {
+-        const unsigned ch = (unsigned char)*t;
+-        if (ch < 0x20 || ch > 0x7E) continue;
+-        const uint8_t *g = kMiyooFont[ch - 0x20];
+-        for (int gy = 0; gy < 8; gy++)
++    for (; *t; x += 8 * k) {
++        uint8_t glyph[11];
++        miyoo_glyph_extended(miyoo_utf8_next(&t), glyph);
++        const uint8_t *g = glyph + 3;
++        for (int gy = -3; gy < 8; gy++)
+@@ -95 +96 @@
+-static int text_w(const char *t, int k) { return (int)strlen(t) * 8 * k; }
++static int text_w(const char *t, int k) { return miyoo_utf8_width(t, k); }
+@@ -151,2 +152,2 @@
+-    if (item == I_LOAD && sAutoSel && AUTO_AVAILABLE()) snprintf(buf, n, "<  AUTO SAVE  >");
+-    else snprintf(buf, n, "<   SLOT %d   >", sSlot);
++    if (item == I_LOAD && sAutoSel && AUTO_AVAILABLE()) snprintf(buf, n, "%s", bk_text("<  AUTO SAVE  >", "< AUTOSAVE >", "< SAUVEGARDE AUTO >"));
++    else snprintf(buf, n, bk_text("<   SLOT %d   >", "< PLATZ %d >", "< SLOT %d >"), sSlot);
+@@ -157 +158,2 @@
+-    const int pw = 420, ph = 374, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2; /* centred (640x480 or the panel) */
++    const char *ITEM[I_COUNT] = { BK_TR(RESUME), BK_TR(SAVE), BK_TR(LOAD), BK_TR(CONTROLS), BK_TR(EXIT) };
++    const int pw = 580, ph = 374, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2; /* centred (640x480 or the panel) */
+@@ -163 +165 @@
+-        if (i == cur) fill(sDraw, px + 20, cy - 18, pw - 40, 36, 0xFF283038u);
++        if (i == cur) fill(sDraw, px + 20, cy - 21, pw - 40, 40, 0xFF283038u);
+@@ -172 +174 @@
+-        text_centered(sDraw, info_y + 14, 2, confirm ? "ARE YOU SURE? (A)" : (au || savestate_slot_valid(sSlot)) ? "USED" : "FREE",
++        text_centered(sDraw, info_y + 14, 2, confirm ? BK_TR(SURE) : (au || savestate_slot_valid(sSlot)) ? BK_TR(USED) : BK_TR(FREE),
+@@ -175 +177 @@
+-        text_centered(sDraw, info_y, 2, "ARE YOU SURE? (A)", C_SEL);
++        text_centered(sDraw, info_y, 2, BK_TR(SURE), C_SEL);
+@@ -177 +179,2 @@
+-        text_centered(sDraw, info_y, 2, "A: SELECT   B/MENU: BACK", C_DIM);
++        snprintf(buf, sizeof(buf), "%s   %s", BK_TR(ACCEPT), BK_TR(BACK));
++        text_centered(sDraw, info_y, 2, buf, C_DIM);
+@@ -271,5 +274,5 @@
+-    for (const char *t = msg; *t; t++, x0 += 16) {
+-        const unsigned ch = (unsigned char)*t;
+-        if (ch < 0x20 || ch > 0x7E) continue;
+-        const uint8_t *g = kMiyooFont[ch - 0x20];
+-        for (int gy = 0; gy < 8; gy++)
++    for (const char *t = msg; *t; x0 += 16) {
++        uint8_t glyph[11];
++        miyoo_glyph_extended(miyoo_utf8_next(&t), glyph);
++        const uint8_t *g = glyph + 3;
++        for (int gy = -3; gy < 8; gy++)
+@@ -387,0 +391,9 @@
++static void compose_resume(int opt, int confirm) {
++    const char *OPT[2] = { BK_TR(RESUME_GAME), BK_TR(NEW_GAME) };
++    const int oy = (sDraw->h - SCREEN_H) / 2; /* 0; the panel's size after a menu on a Mini v4 / Flip */
++    SDL_FillRect(sDraw, NULL, SDL_MapRGB(sDraw->format, 0, 0, 0));
++    text_centered(sDraw, oy + 120, 4, "BANJO-KAZOOIE", C_TEXT);
++    for (int i = 0; i < 2; i++) text_centered(sDraw, oy + 240 + i * 60, 3, OPT[i], i == opt ? C_SEL : C_DIM);
++    if (confirm) text_centered(sDraw, oy + 400, 2, BK_TR(SURE), C_SEL);
++}
++
+@@ -393 +404,0 @@
+-    static const char *OPT[2] = { "RESUME GAME", "NEW GAME" };
+@@ -399,5 +410 @@
+-            const int oy = (sDraw->h - SCREEN_H) / 2; /* 0; the panel's size after a menu on a Mini v4 / Flip */
+-            SDL_FillRect(sDraw, NULL, SDL_MapRGB(sDraw->format, 0, 0, 0));
+-            text_centered(sDraw, oy + 120, 4, "BANJO-KAZOOIE", C_TEXT);
+-            for (int i = 0; i < 2; i++) text_centered(sDraw, oy + 240 + i * 60, 3, OPT[i], i == opt ? C_SEL : C_DIM);
+-            if (confirm) text_centered(sDraw, oy + 400, 2, "ARE YOU SURE? (A)", C_SEL);
++            compose_resume(opt, confirm);
+@@ -454,0 +462,5 @@
++    for (int i = 0; i < 2; i++) {
++        compose_resume(i, i);
++        snprintf(path, sizeof(path), "%s/resume_%d.ppm", dir, i);
++        dump_ppm(sDraw, path);
++    }
+@@ -464 +476,3 @@
+-    handheld_menu_notify("SAVED SLOT 1");
++    char notice[40];
++    snprintf(notice, sizeof(notice), BK_TR(SAVED), 1);
++    handheld_menu_notify(notice);
+--- a/kit/platform/savestate.c
++++ b/kit/platform/savestate.c
+@@ -13,0 +14 @@
++#include "bk_menu.h"
+@@ -650 +651 @@
+-        handheld_menu_notify("SAVING");
++        handheld_menu_notify(BK_TR(SAVING));
+@@ -685,4 +686,4 @@
+-    if (!ok)                         snprintf(msg, sizeof(msg), "%s", save ? "SAVE FAILED" : "LOAD FAILED");
+-    else if (save)                   snprintf(msg, sizeof(msg), "SAVED SLOT %d", slot);
+-    else if (slot == QUICKSAVE_SLOT) snprintf(msg, sizeof(msg), "LOADED AUTO SAVE");
+-    else                             snprintf(msg, sizeof(msg), "LOADED SLOT %d", slot);
++    if (!ok)                         snprintf(msg, sizeof(msg), "%s", save ? BK_TR(SAVE_FAILED) : BK_TR(LOAD_FAILED));
++    else if (save)                   snprintf(msg, sizeof(msg), BK_TR(SAVED), slot);
++    else if (slot == QUICKSAVE_SLOT) snprintf(msg, sizeof(msg), "%s", BK_TR(LOADED_AUTO));
++    else                             snprintf(msg, sizeof(msg), BK_TR(LOADED), slot);
+@@ -729,2 +730,2 @@
+-            handheld_menu_notify("SAVING");
+-            if (!do_save(QUICKSAVE_SLOT)) handheld_menu_notify_wait("SAVE FAILED");
++            handheld_menu_notify(BK_TR(SAVING));
++            if (!do_save(QUICKSAVE_SLOT)) handheld_menu_notify_wait(BK_TR(SAVE_FAILED));
