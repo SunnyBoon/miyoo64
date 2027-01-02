@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include "../../kit-i18n/miyoo_common_text.h"
 #include "../../kit-i18n/miyoo_utf8.h"
-void miyoo_glyph(unsigned cp, uint8_t rows[8]);
+void miyoo_glyph_extended(unsigned cp, uint8_t rows[11]);
 /* kit-i18n columns are EN DE FR ES IT. The launcher binds this build to one digest. */
 #if HMC_REGION == 'D'
 #define HMC_COL(en,de,fr,es,it) de

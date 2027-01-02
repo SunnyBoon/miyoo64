@@ -108,146 +108,158 @@
 @@ -47 +48 @@
 -static const char *ITEM[I_COUNT] = { "RESUME", "SAVE STATE", "LOAD STATE", "CONTROLS", "EXIT GAME" };
 +static const char *ITEM[I_COUNT] = { TR(RESUME), TR(SAVE), TR(LOAD), TR(CONTROLS), TR(EXIT) };
-@@ -74,4 +75,3 @@
+@@ -74,5 +75,5 @@
 -    for (; *t; t++, x += 8 * k) {
 -        const unsigned ch = (unsigned char)*t;
 -        if (ch < 0x20 || ch > 0x7E) continue;
 -        const uint8_t *g = kMiyooFont[ch - 0x20];
+-        for (int gy = 0; gy < 8; gy++)
 +    for (; *t; x += 8 * k) {
-+        uint8_t g[8];
-+        miyoo_glyph(miyoo_utf8_next(&t), g);
-@@ -95 +95 @@
++        uint8_t glyph[11];
++        miyoo_glyph_extended(miyoo_utf8_next(&t), glyph);
++        const uint8_t *g = glyph + 3;
++        for (int gy = -3; gy < 8; gy++)
+@@ -95 +96 @@
 -static int text_w(const char *t, int k) { return (int)strlen(t) * 8 * k; }
 +static int text_w(const char *t, int k) { return miyoo_utf8_width(t, k); }
-@@ -152,2 +152,2 @@
+@@ -152,2 +153,2 @@
 -    if (item == I_LOAD && sAutoSel && AUTO_AVAILABLE()) snprintf(buf, n, "<  AUTO SAVE  >");
 -    else snprintf(buf, n, "<   SLOT %d   >", sSlot);
 +    if (item == I_LOAD && sAutoSel && AUTO_AVAILABLE()) snprintf(buf, n, HMC_AUTO);
 +    else snprintf(buf, n, HMC_SLOT, sSlot);
-@@ -158 +158 @@
+@@ -158 +159 @@
 -    const int pw = 420, ph = 374, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2; /* centred (640x480 or the panel) */
 +    const int pw = 580, ph = 374, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2; /* centred (640x480 or the panel) */
-@@ -173 +173 @@
+@@ -173 +174 @@
 -        text_centered(sDraw, info_y + 14, 2, confirm ? "ARE YOU SURE? (A)" : (au || savestate_slot_valid(sSlot)) ? "USED" : "FREE",
 +        text_centered(sDraw, info_y + 14, 2, confirm ? TR(SURE) : (au || savestate_slot_valid(sSlot)) ? TR(USED) : TR(FREE),
-@@ -176 +176 @@
+@@ -176 +177 @@
 -        text_centered(sDraw, info_y, 2, "ARE YOU SURE? (A)", C_SEL);
 +        text_centered(sDraw, info_y, 2, TR(SURE), C_SEL);
-@@ -178 +178 @@
+@@ -178 +179 @@
 -        text_centered(sDraw, info_y, 2, "A: SELECT   B/MENU: BACK", C_DIM);
 +        text_centered(sDraw, info_y, 2, TR(ACCEPT) "  " TR(BACK), C_DIM);
-@@ -235 +235 @@
+@@ -235 +236 @@
 -/* EXIT GAME and a power-off (savestate.c): "SAVING..." over the dimmed game, on the screen before the write begins. A
 +/* EXIT GAME and a power-off (savestate.c): TR(SAVING) over the dimmed game, on the screen before the write begins. A
-@@ -240 +240 @@
+@@ -240 +241 @@
 -    const int pw = 360, ph = 130, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2;
 +    const int pw = 440, ph = 130, px = (sDraw->w - pw) / 2, py = (sDraw->h - ph) / 2;
-@@ -242,2 +242,2 @@
+@@ -242,2 +243,2 @@
 -    text_centered(sDraw, py + 48, 4, "SAVING...", C_TEXT);
 -    text_centered(sDraw, py + 98, 2, "PLEASE WAIT", C_DIM);
 +    text_centered(sDraw, py + 48, 4, TR(SAVING), C_TEXT);
 +    text_centered(sDraw, py + 98, 2, HMC_WAIT, C_DIM);
-@@ -298,4 +298,3 @@
+@@ -298,5 +299,5 @@
 -    for (const char *t = msg; *t; t++, x0 += 16) {
 -        const unsigned ch = (unsigned char)*t;
 -        if (ch < 0x20 || ch > 0x7E) continue;
 -        const uint8_t *g = kMiyooFont[ch - 0x20];
+-        for (int gy = 0; gy < 8; gy++)
 +    for (const char *t = msg; *t; x0 += 16) {
-+        uint8_t g[8];
-+        miyoo_glyph(miyoo_utf8_next(&t), g);
-@@ -420 +419 @@
++        uint8_t glyph[11];
++        miyoo_glyph_extended(miyoo_utf8_next(&t), glyph);
++        const uint8_t *g = glyph + 3;
++        for (int gy = -3; gy < 8; gy++)
+@@ -420 +421 @@
 -    static const char *OPT[2] = { "RESUME GAME", "NEW GAME" };
 +    static const char *OPT[2] = { TR(RESUME_GAME), TR(NEW_GAME) };
-@@ -428 +427 @@
+@@ -428 +429 @@
 -            text_centered(sDraw, oy + 120, 4, HH_TITLE_CAPS, C_TEXT);
 +            text_centered(sDraw, oy + 120, 3, HH_TITLE_CAPS, C_TEXT);
-@@ -430 +429 @@
+@@ -430 +431 @@
 -            if (confirm) text_centered(sDraw, oy + 400, 2, "ARE YOU SURE? (A)", C_SEL);
 +            if (confirm) text_centered(sDraw, oy + 400, 2, TR(SURE), C_SEL);
-@@ -494 +493 @@
+@@ -494 +495 @@
 -    handheld_menu_notify("SAVED SLOT 1");
 +    handheld_menu_notify(TR(SAVE_FAILED));
 --- a/kit/platform/miyoo_remap.c
 +++ b/kit/platform/miyoo_remap.c
 @@ -0,0 +1 @@
 +#include "menu.h"
-@@ -184,4 +185,3 @@
+@@ -184,5 +185,5 @@
 -    for (; *t; t++, x += 8 * k) {
 -        const unsigned ch = (unsigned char)*t;
 -        if (ch < 0x20 || ch > 0x7E) continue;
 -        const uint8_t *g = kMiyooFont[ch - 0x20];
+-        for (int gy = 0; gy < 8; gy++)
 +    for (; *t; x += 8 * k) {
-+        uint8_t g[8];
-+        miyoo_glyph(miyoo_utf8_next(&t), g);
-@@ -193 +193 @@
++        uint8_t glyph[11];
++        miyoo_glyph_extended(miyoo_utf8_next(&t), glyph);
++        const uint8_t *g = glyph + 3;
++        for (int gy = -3; gy < 8; gy++)
+@@ -193 +194 @@
 -static int text_w(const char *t, int k) { return (int)strlen(t) * 8 * k; }
 +static int text_w(const char *t, int k) { return miyoo_utf8_width(t, k); }
-@@ -296 +296 @@
+@@ -296 +297 @@
 -    text_c(px + pw / 2, py + 26, 3, "CONTROLS", C_TEXT);
 +    text_c(px + pw / 2, py + 26, 3, TR(CONTROLS), C_TEXT);
-@@ -305 +305 @@
+@@ -305 +306 @@
 -            text_c(px + pw / 2, cy + 1, 2, "RESET TO DEFAULT", sel ? C_SEL : C_TEXT);
 +            text_c(px + pw / 2, cy + 1, 2, TR(RESET_DEFAULT), sel ? C_SEL : C_TEXT);
-@@ -313 +313 @@
+@@ -313 +314 @@
 -        int x = px + 396;
 +        int x = px + 410;
-@@ -315 +315 @@
+@@ -315 +316 @@
 -            if (blink) text(x, cy - 7, 2, "PRESS...", C_SEL);
 +            if (blink) text(x, cy - 7, 2, TR(PRESS), C_SEL);
-@@ -334 +334 @@
+@@ -334 +335 @@
 -        text_c(px + pw / 2, fy, 2, "PRESS THE NEW BUTTON  MENU: CANCEL", C_SEL);
 +        text_c(px + pw / 2, fy, 2, TR(PRESS_NEW), C_SEL);
-@@ -339 +339 @@
+@@ -339 +340 @@
 -        text_c(px + pw / 2, fy, 2, "RESET ALL? A: YES  B: NO", C_SEL);
 +        text_c(px + pw / 2, fy, 2, TR(RESET_ALL), C_SEL);
-@@ -341 +341 @@
+@@ -341 +342 @@
 -        text_c(px + pw / 2, fy, 2, "A: RESET   B: BACK", C_DIM);
 +        text_c(px + pw / 2, fy, 2, TR(RESET_HINT), C_DIM);
-@@ -343 +343 @@
+@@ -343 +344 @@
 -        text_c(px + pw / 2, fy, 2, "FIXED   B: BACK", C_DIM);
 +        text_c(px + pw / 2, fy, 2, TR(FIXED), C_DIM);
-@@ -345 +345 @@
+@@ -345 +346 @@
 -        text_c(px + pw / 2, fy, 2, "A: CHANGE   B: BACK", C_DIM);
 +        text_c(px + pw / 2, fy, 2, TR(CHANGE), C_DIM);
-@@ -690,4 +690,3 @@
+@@ -690,5 +691,5 @@
 -    for (; *t; t++, x += 8 * k) {
 -        const unsigned ch = (unsigned char)*t;
 -        if (ch < 0x20 || ch > 0x7E) continue;
 -        const uint8_t *g = kMiyooFont[ch - 0x20];
+-        for (int gy = 0; gy < 8; gy++)
 +    for (; *t; x += 8 * k) {
-+        uint8_t g[8];
-+        miyoo_glyph(miyoo_utf8_next(&t), g);
-@@ -699 +698 @@
++        uint8_t glyph[11];
++        miyoo_glyph_extended(miyoo_utf8_next(&t), glyph);
++        const uint8_t *g = glyph + 3;
++        for (int gy = -3; gy < 8; gy++)
+@@ -699 +700 @@
 -static int text_w(const char *t, int k) { return (int)strlen(t) * 8 * k; }
 +static int text_w(const char *t, int k) { return miyoo_utf8_width(t, k); }
-@@ -807 +806 @@
+@@ -807 +808 @@
 -    text_c(px + pw / 2, py + 26, 3, "CONTROLS", C_TEXT);
 +    text_c(px + pw / 2, py + 26, 3, TR(CONTROLS), C_TEXT);
-@@ -816 +815 @@
+@@ -816 +817 @@
 -            text_c(px + pw / 2, cy + 1, 2, "RESET TO DEFAULT", sel ? C_SEL : C_TEXT);
 +            text_c(px + pw / 2, cy + 1, 2, TR(RESET_DEFAULT), sel ? C_SEL : C_TEXT);
-@@ -824 +823 @@
+@@ -824 +825 @@
 -        int x = px + 396;
 +        int x = px + 410;
-@@ -826 +825 @@
+@@ -826 +827 @@
 -            if (blink) text(x, cy - 7, 2, "PRESS...", C_SEL);
 +            if (blink) text(x, cy - 7, 2, TR(PRESS), C_SEL);
-@@ -845 +844 @@
+@@ -845 +846 @@
 -        text_c(px + pw / 2, fy, 2, "PRESS THE NEW BUTTON  MENU: CANCEL", C_SEL);
 +        text_c(px + pw / 2, fy, 2, TR(PRESS_NEW), C_SEL);
-@@ -848 +847 @@
+@@ -848 +849 @@
 -        snprintf(buf, sizeof(buf), "%s %.10s? A: YES  B: NO", map_inv(row_out(&miyoo_remap_rows[cur])) ? "SWAP WITH" : "TAKE FROM",
 +        snprintf(buf, sizeof(buf), HMC_SWAP, map_inv(row_out(&miyoo_remap_rows[cur])) ? TR(SWAP) : TR(TAKE),
-@@ -852 +851 @@
+@@ -852 +853 @@
 -        text_c(px + pw / 2, fy, 2, "RESET ALL? A: YES  B: NO", C_SEL);
 +        text_c(px + pw / 2, fy, 2, TR(RESET_ALL), C_SEL);
-@@ -854 +853 @@
+@@ -854 +855 @@
 -        text_c(px + pw / 2, fy, 2, "A: RESET   B: BACK", C_DIM);
 +        text_c(px + pw / 2, fy, 2, TR(RESET_HINT), C_DIM);
-@@ -856 +855 @@
+@@ -856 +857 @@
 -        text_c(px + pw / 2, fy, 2, "FIXED   B: BACK", C_DIM);
 +        text_c(px + pw / 2, fy, 2, TR(FIXED), C_DIM);
-@@ -858 +857 @@
+@@ -858 +859 @@
 -        text_c(px + pw / 2, fy, 2, "A: CHANGE   B: BACK", C_DIM);
 +        text_c(px + pw / 2, fy, 2, TR(CHANGE), C_DIM);
 --- a/kit/platform/savestate.c
