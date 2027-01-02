@@ -5,6 +5,9 @@
 #include <sys/video.h>
 #include <sys/rdp.h>
 #include <reloc_data.h>
+#ifdef SSB_PAL
+#include "../../../../../pal/labels.h"
+#endif
 #ifdef PORT
 #include <sys/audio.h>
 extern void *func_800269C0_275C0(u16 id);
@@ -238,12 +241,6 @@ void mn1PModeMake1PGame(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 161.0F;
-#ifdef SSB_PAL
-    if (sobj->sprite.width == 172) {
-        sobj->pos.x = 129.0F;
-        sobj->sprite.scalex = 0.84F;
-    }
-#endif
     sobj->pos.y = 46.0F;
 }
 
@@ -273,12 +270,6 @@ void mn1PModeMakeTrainingMode(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 107.0F;
-#ifdef SSB_PAL
-    if (sobj->sprite.width == 172) {
-        sobj->pos.x = 104.0F;
-        sobj->sprite.scalex = 0.84F;
-    }
-#endif
     sobj->pos.y = 87.0F;
 }
 
@@ -318,12 +309,6 @@ void mn1PModeMakeBonus1Practice(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 97.0F;
-#ifdef SSB_PAL
-    if (sobj->sprite.width == 172) {
-        sobj->pos.x = 89.0F;
-        sobj->sprite.scalex = 0.84F;
-    }
-#endif
     sobj->pos.y = 127.0F;
 }
 
@@ -363,12 +348,6 @@ void mn1PModeMakeBonus2Practice(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 86.0F;
-#ifdef SSB_PAL
-    if (sobj->sprite.width == 172) {
-        sobj->pos.x = 78.0F;
-        sobj->sprite.scalex = 0.84F;
-    }
-#endif
     sobj->pos.y = 149.0F;
 }
 
@@ -395,7 +374,11 @@ void mn1PModeMakeSubtitle(void)
 
     sMN1PModeSubtitleGObj = gobj = gcMakeGObjSPAfter(0, NULL, 5, GOBJ_PRIORITY_DEFAULT);
 
-#if defined(REGION_JP)
+#if defined(SSB_PAL)
+    if (!ssb_pal_language) return;
+    gcAddGObjDisplay(gobj, lbCommonDrawSObjAttr, 3, GOBJ_PRIORITY_DEFAULT, ~0);
+    pal_caption(gobj, sMN1PModeFiles[0], sMN1PModeFiles[1], 2, sMN1PModeOption);
+#elif defined(REGION_JP)
     gcAddGObjDisplay(gobj, lbCommonDrawSObjAttr, 3, GOBJ_PRIORITY_DEFAULT, ~0);
 
 #ifdef PORT

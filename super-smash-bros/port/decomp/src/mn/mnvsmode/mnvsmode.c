@@ -5,6 +5,9 @@
 #include <sys/rdp.h>
 #include <sys/controller.h>
 #include <reloc_data.h>
+#ifdef SSB_PAL
+#include "../../../../../pal/labels.h"
+#endif
 #include <ft/ftparam.h>
 #include <sys/audio.h>
 
@@ -778,7 +781,13 @@ void mnVSModeMakeSubtitle(void)
 
     sMNVSModeUnusedGObj = gobj = gcMakeGObjSPAfter(0, NULL, 5, GOBJ_PRIORITY_DEFAULT);
 
-#if defined(REGION_JP)
+#if defined(SSB_PAL)
+    if (!ssb_pal_language) return;
+    gcAddGObjDisplay(gobj, lbCommonDrawSObjAttr, 3, GOBJ_PRIORITY_DEFAULT, ~0);
+    pal_caption(gobj, sMNVSModeFiles[0], sMNVSModeFiles[1], 6, sMNVSModeCursorIndex == nMNVSModeOptionStart ? 0 :
+                sMNVSModeCursorIndex == nMNVSModeOptionRule ? 1 + sMNVSModeRule :
+                sMNVSModeCursorIndex == nMNVSModeOptionTimeStock ? 5 + (sMNVSModeRule & 1) : 7);
+#elif defined(REGION_JP)
     gcAddGObjDisplay(gobj, lbCommonDrawSObjAttr, 3, GOBJ_PRIORITY_DEFAULT, ~0);
 
     sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNVSModeFiles[0], llMNCommonFrameSprite));

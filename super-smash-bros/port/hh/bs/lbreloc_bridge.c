@@ -26,6 +26,7 @@
  */
 #include <ssb_types.h>
 #include <lb/lbreloc.h>
+#include <reloc_data.h>
 #include <lb/lbtypes.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -34,7 +35,6 @@
 #include "romdata.h"
 #ifdef SSB_PAL
 #include "../../../pal/files.h"
-#include "../../../pal/labels.h"
 #endif
 #include "port_log.h"
 #include "port_aobj_fixup.h"
@@ -232,7 +232,7 @@ void port_taskman_evict_arena_caches(const void *base, size_t size)
 static int portRelocIsFighterFigatreeFile(u32 file_id)
 {
 	return (file_id == PORT_RELOC_SCEXPLAINMAIN_ID) ||
-	       ((file_id >= PORT_RELOC_FIGATREE_FIRST_ID) && (file_id < ROMDATA_RELOC_COUNT));
+	       ((file_id >= PORT_RELOC_FIGATREE_FIRST_ID) && (file_id < (unsigned)llRelocFileCount));
 }
 
 /* Chain-slot bitmap for the figatree halfswap: one bit per file word, set for
@@ -571,12 +571,9 @@ static void lbRelocLoadAndRelocFileImpl(u32 file_id, void *ram_dst, u32 bytes_nu
 		reloc_extern = next_reloc;
 	}
 
-#ifdef SSB_PAL
-    pal_labels(file_id, ram_dst, copySize);
-#endif
-    if (chain_bits != NULL)
-    {
-        portRelocFixupFighterFigatree(ram_dst, copySize, chain_bits);
+	if (chain_bits != NULL)
+	{
+		portRelocFixupFighterFigatree(ram_dst, copySize, chain_bits);
 		sFigatreeChainBitsDepth--;
 
 		/* Tell the AObj EVENT32 un-halfswapper this range was halfswapped, so

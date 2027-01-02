@@ -1,42 +1,54 @@
-/* Replace already-relocated Sprite descriptors only. Texture and bitmap
- * pointers continue to refer to the current file in the game's own arena. */
+/* NALP draws an English control and a subtitle for the active selection.
+ * All sprite and texture storage belongs to the current scene. */
 extern int ssb_pal_language;
-static void pal_labels(unsigned id, void *data, size_t size)
-{
-    static const struct { unsigned file, en, de, fr; } labels[] = {
-        {1, 0x5570, 0x9378, 0x8c38},
-        {1, 0x57e0, 0xa1f8, 0x9ab8},
-        {1, 0x84f8, 0xb078, 0xa938},
-        {1, 0x5980, 0xbef8, 0xb7b8},
-        {2, 0x2a28, 0x7208, 0x6ac8},
-        {2, 0x5ac8, 0x8088, 0x7948},
-        {2, 0x5f28, 0x8f08, 0x87c8},
-        {2, 0x6388, 0x9d88, 0x9648},
-        {4, 0x71f8, 0xc7d8, 0xc098},
-        {4, 0x73a8, 0xd658, 0xcf18},
-        {4, 0x7628, 0xe4d8, 0xdd98},
-        {4, 0x7aa8, 0xf358, 0xec18},
-        {4, 0x8138, 0x101d8, 0xfa98},
-        {4, 0x8780, 0x10f68, 0x10820},
-        {5, 0x14e0, 0x58f8, 0x51b8},
-        {5, 0x1900, 0x6778, 0x6038},
-        {5, 0x1d20, 0x75f8, 0x6eb8},
-        {6, 0x24c8, 0x6f98, 0x6858},
-        {6, 0x2ec8, 0xb818, 0xb0d8},
-        {6, 0x3248, 0xc698, 0xbf58},
-        {6, 0x3828, 0xd518, 0xcdd8},
-        {7, 0x3690, 0x6de8, 0x66a8},
-        {7, 0x3968, 0x7c68, 0x7528},
-        {7, 0x3cf8, 0x8ae8, 0x83a8},
-        {7, 0x3fc8, 0x9968, 0x9228},
-        {7, 0x4228, 0xa7e8, 0xa0a8},
 
+static void pal_caption(GObj *gobj, void *common, void *menu, unsigned file, unsigned option)
+{
+    static const struct { unsigned file, option, fr, de; } captions[] = {
+        {1, 0, 0x8c38, 0x9378},
+        {1, 1, 0x9ab8, 0xa1f8},
+        {1, 2, 0xa938, 0xb078},
+        {1, 3, 0xb7b8, 0xbef8},
+        {2, 0, 0x6ac8, 0x7208},
+        {2, 1, 0x7948, 0x8088},
+        {2, 2, 0x87c8, 0x8f08},
+        {2, 3, 0x9648, 0x9d88},
+        {4, 0, 0xc098, 0xc7d8},
+        {4, 1, 0xcf18, 0xd658},
+        {4, 2, 0xdd98, 0xe4d8},
+        {4, 3, 0xec18, 0xf358},
+        {4, 4, 0xfa98, 0x101d8},
+        {5, 0, 0x51b8, 0x58f8},
+        {5, 1, 0x6038, 0x6778},
+        {5, 2, 0x6eb8, 0x75f8},
+        {6, 0, 0x6858, 0x6f98},
+        {6, 1, 0x76d8, 0x7e18},
+        {6, 2, 0x8558, 0x8c98},
+        {6, 3, 0x93d8, 0x9b18},
+        {6, 4, 0xa258, 0xa998},
+        {6, 5, 0xb0d8, 0xb818},
+        {6, 6, 0xbf58, 0xc698},
+        {6, 7, 0xcdd8, 0xd518},
+        {7, 0, 0x66a8, 0x6de8},
+        {7, 1, 0x7528, 0x7c68},
+        {7, 2, 0x83a8, 0x8ae8},
+        {7, 3, 0x9228, 0x9968},
+        {7, 4, 0xa0a8, 0xa7e8},
     };
     if (!ssb_pal_language) return;
-    for (unsigned i = 0; i < sizeof(labels)/sizeof(*labels); i++) {
-        if (labels[i].file != id) continue;
-        unsigned src = ssb_pal_language == 1 ? labels[i].de : labels[i].fr;
-        if (src + 68 <= size && labels[i].en + 68 <= size)
-            memcpy((char *)data + labels[i].en, (char *)data + src, 68);
+    for (unsigned i = 0; i < sizeof(captions)/sizeof(*captions); i++) {
+        if (captions[i].file != file || captions[i].option != option) continue;
+        unsigned offset = ssb_pal_language == 1 ? captions[i].de : captions[i].fr;
+        SObj *box = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, common, 0x2b10));
+        SObj *label = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, menu, offset));
+        box->pos.x = 72.0F;
+        box->pos.y = 191.0F;
+        label->pos.x = 74.0F;
+        label->pos.y = 193.0F;
+        box->sprite.attr = (box->sprite.attr & ~SP_FASTCOPY) | SP_TRANSPARENT;
+        label->sprite.attr = (label->sprite.attr & ~SP_FASTCOPY) | SP_TRANSPARENT;
+        label->sprite.red = label->sprite.green = label->sprite.blue = 255;
+        label->envcolor.r = label->envcolor.g = label->envcolor.b = 0;
+        return;
     }
 }

@@ -530,7 +530,13 @@ SObj* scExplainMakeSObjOffset(intptr_t offset)
 // 0x8018DC84
 void scExplainSetPhaseSObjs(void)
 {
+#ifdef SSB_PAL
+    /* Tutorial captions now reside in an external file. Use a valid local
+     * placeholder until scExplainUpdateTextBoxSprite selects the first one. */
+    sSCExplainStruct.textbox_sobj = scExplainMakeSObjOffset(llSCExplainGraphicsHereTextSprite);
+#else
     sSCExplainStruct.textbox_sobj = scExplainMakeSObjOffset(llSCExplainGraphicsTapTheStickSprite);
+#endif
     sSCExplainStruct.phase_sobj0 = scExplainMakeSObjOffset(llSCExplainGraphicsAButtonSprite);
     sSCExplainStruct.phase_sobj1 = scExplainMakeSObjOffset(llSCExplainGraphicsBButtonSprite);
     sSCExplainStruct.phase_sobj2 = scExplainMakeSObjOffset(llSCExplainGraphicsZButtonSprite);

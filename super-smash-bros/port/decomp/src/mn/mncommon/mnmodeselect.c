@@ -5,6 +5,9 @@
 #include <sys/video.h>
 #include <sys/rdp.h>
 #include <reloc_data.h>
+#ifdef SSB_PAL
+#include "../../../../../pal/labels.h"
+#endif
 #ifdef PORT
 #include <sys/audio.h>
 extern void *func_800269C0_275C0(u16 id);
@@ -186,7 +189,9 @@ void mnModeSelectMake1PMode(void)
         sobj->pos.x = 169.0F;
         sobj->pos.y = 27.0F;
 
-#if defined(REGION_JP)
+#if defined(SSB_PAL)
+        pal_caption(gobj, sMNModeSelectFiles[0], sMNModeSelectFiles[1], 1, 0);
+#elif defined(REGION_JP)
 #ifdef PORT
         sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNModeSelectFiles[1], llMNMain1PModeTextJapSprite));
 #else
@@ -279,7 +284,9 @@ void mnModeSelectMakeVSMode(void)
         sobj->pos.x = 128.0F;
         sobj->pos.y = 64.0F;
 
-#if defined(REGION_JP)
+#if defined(SSB_PAL)
+        pal_caption(gobj, sMNModeSelectFiles[0], sMNModeSelectFiles[1], 1, 1);
+#elif defined(REGION_JP)
 #ifdef PORT
         sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNModeSelectFiles[1], llMNMainVsModeTextJapSprite));
 #else
@@ -372,7 +379,9 @@ void mnModeSelectMakeOption(void)
         sobj->pos.x = 87.0F;
         sobj->pos.y = 101.0F;
 
-#if defined(REGION_JP)
+#if defined(SSB_PAL)
+        pal_caption(gobj, sMNModeSelectFiles[0], sMNModeSelectFiles[1], 1, 2);
+#elif defined(REGION_JP)
 #ifdef PORT
         sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNModeSelectFiles[1], llMNMainOptionTextJapSprite));
 #else
@@ -465,7 +474,9 @@ void mnModeSelectMakeData(void)
         sobj->pos.x = 46.0F;
         sobj->pos.y = 138.0F;
 
-#if defined(REGION_JP)
+#if defined(SSB_PAL)
+        pal_caption(gobj, sMNModeSelectFiles[0], sMNModeSelectFiles[1], 1, 3);
+#elif defined(REGION_JP)
 #ifdef PORT
         sobj = lbCommonMakeSObjForGObj(gobj, lbRelocGetFileData(Sprite*, sMNModeSelectFiles[1], llMNMainDataTextJapSprite));
 #else
@@ -550,12 +561,6 @@ void mnModeSelectMakeLabels(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 224.0F;
-#ifdef SSB_PAL
-    if (sobj->sprite.width == 172) {
-        sobj->pos.x = 163.0F;
-        sobj->sprite.scalex = 0.84F;
-    }
-#endif
     sobj->pos.y = 52.0F;
     
 #ifdef PORT
@@ -572,12 +577,6 @@ void mnModeSelectMakeLabels(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 183.0F;
-#ifdef SSB_PAL
-    if (sobj->sprite.width == 172) {
-        sobj->pos.x = 130.0F;
-        sobj->sprite.scalex = 0.84F;
-    }
-#endif
     sobj->pos.y = 89.0F;
     
 #ifdef PORT
@@ -594,12 +593,6 @@ void mnModeSelectMakeLabels(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 142.0F;
-#ifdef SSB_PAL
-    if (sobj->sprite.width == 172) {
-        sobj->pos.x = 90.0F;
-        sobj->sprite.scalex = 0.84F;
-    }
-#endif
     sobj->pos.y = 126.0F;
     
 #ifdef PORT
@@ -616,12 +609,6 @@ void mnModeSelectMakeLabels(void)
     sobj->sprite.blue = 0x00;
     
     sobj->pos.x = 102.0F;
-#ifdef SSB_PAL
-    if (sobj->sprite.width == 172) {
-        sobj->pos.x = 50.0F;
-        sobj->sprite.scalex = 0.84F;
-    }
-#endif
     sobj->pos.y = 163.0F;
 }
 

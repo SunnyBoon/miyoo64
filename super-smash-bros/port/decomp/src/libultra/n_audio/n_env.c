@@ -17,6 +17,9 @@ extern float port_get_sfx_volume(void);
 extern float port_get_voice_volume(void);
 extern float port_get_master_volume(void);
 
+#ifdef SSB_PAL
+#include "../../../../../pal/voices.h"
+#endif
 u8 g_port_current_is_voice = 0; // Thread handoff flag
 
 #define KILL_TIME	50000	/* 50 ms */
@@ -5322,6 +5325,9 @@ ALWhatever8009EE0C* func_80026A6C_2766C(void *arg0)
 ALWhatever8009EDD0_siz34* func_80026A10_27610(u16 id)
 {
   g_port_current_is_voice = (id >= 0x135) ? 1 : 0; // LUS: Tag the thread!
+#ifdef SSB_PAL
+  id = pal_sound_id(id);
+#endif
 
   if (id >= D_8009EDD0_406D0.fgm_ucode_count)
   {
@@ -5333,6 +5339,9 @@ ALWhatever8009EDD0_siz34* func_80026A10_27610(u16 id)
 ALWhatever8009EDD0_siz34* func_800269C0_275C0(u16 id)
 {
   g_port_current_is_voice = (id >= 0x135) ? 1 : 0; // LUS: Tag the thread!
+#ifdef SSB_PAL
+  id = pal_sound_id(id);
+#endif
 
   if (id >= D_8009EDD0_406D0.fgm_ucode_count)
   {

@@ -5,6 +5,9 @@
 #include <sys/rdp.h>
 #include <sys/controller.h>
 #include <reloc_data.h>
+#ifdef SSB_PAL
+#include "../../../../../pal/labels.h"
+#endif
 #ifdef PORT
 #include <sys/audio.h>
 #endif
@@ -443,7 +446,11 @@ void mnOptionMakeMenuGObj(void)
 
     sMNOptionMenuGObj = gobj = gcMakeGObjSPAfter(0, NULL, 5, GOBJ_PRIORITY_DEFAULT);
 
-#if defined(REGION_JP)
+#if defined(SSB_PAL)
+    if (!ssb_pal_language) return;
+    gcAddGObjDisplay(gobj, lbCommonDrawSObjAttr, 3, GOBJ_PRIORITY_DEFAULT, ~0);
+    pal_caption(gobj, sMNOptionFiles[0], sMNOptionFiles[1], 4, sMNOptionOption == nMNOptionOptionSound ? (sMNOptionSoundMonoOrStereo ? 1 : 2) : sMNOptionOption + 2);
+#elif defined(REGION_JP)
     gcAddGObjDisplay(gobj, lbCommonDrawSObjAttr, 3, GOBJ_PRIORITY_DEFAULT, ~0);
 
 #ifdef PORT

@@ -6,6 +6,9 @@
 #include <sys/video.h>
 #include <sys/rdp.h>
 #include <reloc_data.h>
+#ifdef SSB_PAL
+#include "../../../../../pal/labels.h"
+#endif
 #ifdef PORT
 extern void *func_800269C0_275C0(u16 id);
 #endif
@@ -860,7 +863,11 @@ void mnVSOptionsMakeSubtitle(void)
     
     sMNVSOptionsSubtitlesGObj = gobj = gcMakeGObjSPAfter(0, NULL, 3, GOBJ_PRIORITY_DEFAULT);
 
-#if defined(REGION_JP)
+#if defined(SSB_PAL)
+    if (!ssb_pal_language) return;
+    gcAddGObjDisplay(gobj, lbCommonDrawSObjAttr, 1, GOBJ_PRIORITY_DEFAULT, ~0);
+    pal_caption(gobj, sMNVSOptionsFiles[0], sMNVSOptionsFiles[1], 7, sMNVSOptionsOption);
+#elif defined(REGION_JP)
     gcAddGObjDisplay(gobj, lbCommonDrawSObjAttr, 1, GOBJ_PRIORITY_DEFAULT, ~0);
 
 #ifdef PORT
