@@ -3,7 +3,13 @@
 #include <stdint.h>
 #include "../../kit-i18n/miyoo_common_text.h"
 #include "../../kit-i18n/miyoo_utf8.h"
-void miyoo_glyph(unsigned cp, uint8_t rows[8]);
+void miyoo_glyph_extended(unsigned cp, uint8_t rows[11]);
+/* Keep the original text origin. Marks can occupy rows -3 through -1. */
+static inline const uint8_t *pks_glyph(const char **t, uint8_t rows[11])
+{
+    miyoo_glyph_extended(miyoo_utf8_next(t), rows);
+    return rows + 3;
+}
 /* kit-i18n columns are EN DE FR ES IT. The launcher binds this build to one digest. */
 #if PKS_REGION == 'D'
 #define PKS_COL(en,de,fr,es,it) de

@@ -105,14 +105,16 @@
 @@ -47 +48 @@
 -static const char *ITEM[I_COUNT] = { "RESUME", "SAVE STATE", "LOAD STATE", "CONTROLS", "EXIT GAME" };
 +static const char *ITEM[I_COUNT] = { TR(RESUME), TR(SAVE), TR(LOAD), TR(CONTROLS), TR(EXIT) };
-@@ -74,4 +75,3 @@
+@@ -74,5 +75,4 @@
 -    for (; *t; t++, x += 8 * k) {
 -        const unsigned ch = (unsigned char)*t;
 -        if (ch < 0x20 || ch > 0x7E) continue;
 -        const uint8_t *g = kMiyooFont[ch - 0x20];
+-        for (int gy = 0; gy < 8; gy++)
 +    for (; *t; x += 8 * k) {
-+        uint8_t g[8];
-+        miyoo_glyph(miyoo_utf8_next(&t), g);
++        uint8_t rows[11];
++        const uint8_t *g = pks_glyph(&t, rows);
++        for (int gy = -3; gy < 8; gy++)
 @@ -95 +95 @@
 -static int text_w(const char *t, int k) { return (int)strlen(t) * 8 * k; }
 +static int text_w(const char *t, int k) { return miyoo_utf8_width(t, k); }
@@ -144,14 +146,16 @@
 -    text_centered(sDraw, py + 98, 2, "PLEASE WAIT", C_DIM);
 +    text_centered(sDraw, py + 48, 4, TR(SAVING), C_TEXT);
 +    text_centered(sDraw, py + 98, 2, PKS_WAIT, C_DIM);
-@@ -298,4 +298,3 @@
+@@ -298,5 +298,4 @@
 -    for (const char *t = msg; *t; t++, x0 += 16) {
 -        const unsigned ch = (unsigned char)*t;
 -        if (ch < 0x20 || ch > 0x7E) continue;
 -        const uint8_t *g = kMiyooFont[ch - 0x20];
+-        for (int gy = 0; gy < 8; gy++)
 +    for (const char *t = msg; *t; x0 += 16) {
-+        uint8_t g[8];
-+        miyoo_glyph(miyoo_utf8_next(&t), g);
++        uint8_t rows[11];
++        const uint8_t *g = pks_glyph(&t, rows);
++        for (int gy = -3; gy < 8; gy++)
 @@ -420 +419 @@
 -    static const char *OPT[2] = { "RESUME GAME", "NEW GAME" };
 +    static const char *OPT[2] = { TR(RESUME_GAME), TR(NEW_GAME) };
@@ -168,14 +172,16 @@
 +++ b/kit/platform/miyoo_remap.c
 @@ -0,0 +1 @@
 +#include "menu.h"
-@@ -214,4 +215,3 @@
+@@ -214,5 +215,4 @@
 -    for (; *t; t++, x += 8 * k) {
 -        const unsigned ch = (unsigned char)*t;
 -        if (ch < 0x20 || ch > 0x7E) continue;
 -        const uint8_t *g = kMiyooFont[ch - 0x20];
+-        for (int gy = 0; gy < 8; gy++)
 +    for (; *t; x += 8 * k) {
-+        uint8_t g[8];
-+        miyoo_glyph(miyoo_utf8_next(&t), g);
++        uint8_t rows[11];
++        const uint8_t *g = pks_glyph(&t, rows);
++        for (int gy = -3; gy < 8; gy++)
 @@ -223 +223 @@
 -static int text_w(const char *t, int k) { return (int)strlen(t) * 8 * k; }
 +static int text_w(const char *t, int k) { return miyoo_utf8_width(t, k); }
